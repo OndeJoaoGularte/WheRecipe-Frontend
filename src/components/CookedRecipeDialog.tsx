@@ -13,27 +13,31 @@ type CookedRecipeDialogProps = {
   ingredientNames: Map<string, string>;
   isLoadingPantry?: boolean;
   isSaving?: boolean;
+  error?: string | null;
   onClose: () => void;
   onConfirm: (updates: PantryUpdate[]) => void;
 };
 
-export default function CookedRecipeDialog({
-  open,
+export default function CookedRecipeDialog(props: CookedRecipeDialogProps) {
+  if (!props.open) return null;
+  return <CookedRecipeDialogContent key={props.recipe.id} {...props} />;
+}
+
+function CookedRecipeDialogContent({
   recipe,
   pantry,
   ingredients,
   ingredientNames,
   isLoadingPantry = false,
   isSaving = false,
+  error = null,
   onClose,
   onConfirm,
 }: CookedRecipeDialogProps) {
   const suggested = useMemo(
     () =>
-      open && !isLoadingPantry
-        ? buildConsumptionDraft(recipe, pantry, ingredients)
-        : [],
-    [open, isLoadingPantry, recipe, pantry, ingredients],
+      !isLoadingPantry ? buildConsumptionDraft(recipe, pantry, ingredients) : [],
+    [isLoadingPantry, recipe, pantry, ingredients],
   );
 
   const [overrides, setOverrides] = useState<
@@ -41,8 +45,15 @@ export default function CookedRecipeDialog({
   >({});
 
   useEffect(() => {
-    if (open) setOverrides({});
-  }, [open, recipe.id]);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !isSaving) {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSaving, onClose]);
 
   const drafts = useMemo(
     () =>
@@ -52,8 +63,6 @@ export default function CookedRecipeDialog({
       })),
     [suggested, overrides],
   );
-
-  if (!open) return null;
 
   function resetAndClose() {
     setOverrides({});
@@ -81,7 +90,6 @@ export default function CookedRecipeDialog({
       }));
 
     onConfirm(updates);
-    setOverrides({});
   }
 
   return (
@@ -90,6 +98,11 @@ export default function CookedRecipeDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cooked-dialog-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isSaving) {
+          resetAndClose();
+        }
+      }}
     >
       <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--line)] bg-[var(--background)] shadow-xl sm:rounded-2xl">
         <div className="space-y-1 border-b border-[var(--line)] px-4 py-4 sm:px-5">
@@ -169,11 +182,18 @@ export default function CookedRecipeDialog({
           })}
         </div>
 
+        {error && (
+          <div className="border-t border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 sm:px-5">
+            {error}
+          </div>
+        )}
+
         <div className="flex flex-col-reverse gap-2 border-t border-[var(--line)] px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:flex-wrap sm:justify-end sm:px-5 sm:pb-4">
           <button
             type="button"
             onClick={resetAndClose}
-            className="min-h-11 rounded-full px-4 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-white/70"
+            disabled={isSaving}
+            className="min-h-11 rounded-full px-4 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-white/70 disabled:opacity-60"
           >
             Agora não
           </button>

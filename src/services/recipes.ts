@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import type { Recipe, RecipeMatch } from "@/types/recipe";
 
 type ListResponse = { data: Recipe[] };
@@ -21,8 +21,11 @@ export async function getRecipeById(id: string): Promise<Recipe | undefined> {
       `/recipes/${encodeURIComponent(id)}`,
     );
     return response.data;
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return undefined;
+    }
+    throw error;
   }
 }
 

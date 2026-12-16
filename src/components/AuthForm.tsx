@@ -10,11 +10,18 @@ type AuthFormProps = {
   mode: "login" | "register";
 };
 
+function sanitizeNextPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
+    return "/despensa";
+  }
+  return raw;
+}
+
 export default function AuthForm({ mode }: AuthFormProps) {
   const { user, isLoading, login, register } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/despensa";
+  const next = sanitizeNextPath(searchParams.get("next"));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

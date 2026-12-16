@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import { getIngredientNameMap as buildIngredientNameMap } from "@/lib/ingredients";
 import type {
   Ingredient,
@@ -28,8 +28,11 @@ export async function getIngredientById(
       `/ingredients/${encodeURIComponent(id)}`,
     );
     return response.data;
-  } catch {
-    return undefined;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return undefined;
+    }
+    throw error;
   }
 }
 

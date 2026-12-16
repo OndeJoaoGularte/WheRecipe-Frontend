@@ -11,6 +11,7 @@ export default function PantryPage() {
   const metaQuery = useIngredientMeta();
   const pantry = usePantry();
   const isSaving = pantry.upsert.isPending || pantry.remove.isPending;
+  const mutationError = pantry.upsert.error ?? pantry.remove.error;
   const hasItems = pantry.items.length > 0;
   const isLoading =
     ingredientsQuery.isLoading || metaQuery.isLoading || pantry.isLoading;
@@ -55,6 +56,17 @@ export default function PantryPage() {
         {(ingredientsQuery.error || metaQuery.error || pantry.error) && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-6 text-sm text-red-700">
             Não foi possível carregar a despensa.
+          </div>
+        )}
+
+        {mutationError && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {mutationError instanceof Error
+              ? mutationError.message
+              : "Não foi possível salvar a alteração na despensa."}
           </div>
         )}
 

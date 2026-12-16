@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import RecipeCard from "@/components/RecipeCard";
 import { useRecipeCatalog } from "@/hooks/useRecipes";
+import { normalizeSearchText } from "@/lib/ingredients";
 
 export default function RecipesCatalogPage() {
   const [search, setSearch] = useState("");
@@ -18,16 +19,16 @@ export default function RecipesCatalogPage() {
   }, [recipesQuery.data]);
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = normalizeSearchText(search);
 
     return (recipesQuery.data ?? []).filter((recipe) => {
       const matchesTag = activeTag ? recipe.tags.includes(activeTag) : true;
       if (!matchesTag) return false;
       if (!query) return true;
 
-      const haystack = [recipe.title, recipe.description, ...recipe.tags]
-        .join(" ")
-        .toLowerCase();
+      const haystack = normalizeSearchText(
+        [recipe.title, recipe.description, ...recipe.tags].join(" "),
+      );
 
       return haystack.includes(query);
     });

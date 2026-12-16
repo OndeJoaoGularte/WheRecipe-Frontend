@@ -54,7 +54,7 @@ export type Recipe = {
   cookTimeMinutes: number;
   ingredients: RecipeIngredient[];
   steps: string[];
-  nutrition: Nutrition;
+  nutrition: Nutrition | null;
   tags: string[];
 };
 

@@ -73,7 +73,21 @@ export async function apiFetch<T>(
   }
 
   const text = await response.text();
-  const body = text ? (JSON.parse(text) as ApiErrorBody & T) : null;
+  let body: (ApiErrorBody & T) | null = null;
+
+  if (text) {
+    try {
+      body = JSON.parse(text) as ApiErrorBody & T;
+    } catch {
+      if (!response.ok) {
+        throw new ApiError(
+          "Não foi possível concluir a requisição.",
+          response.status,
+        );
+      }
+      throw new ApiError("Resposta inválida do servidor.", response.status);
+    }
+  }
 
   if (!response.ok) {
     throw new ApiError(

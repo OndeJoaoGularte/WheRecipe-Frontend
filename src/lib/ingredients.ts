@@ -17,23 +17,32 @@ export function getIngredientNameMap(
   return map;
 }
 
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
 export function ingredientMatchesQuery(
   ingredient: Ingredient,
   query: string,
   categoryName?: string,
 ): boolean {
-  if (!query) return true;
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return true;
 
-  const haystack = [
-    ingredient.name,
-    ingredient.family ?? "",
-    categoryName ?? "",
-    ...(ingredient.aliases ?? []),
-  ]
-    .join(" ")
-    .toLowerCase();
+  const haystack = normalizeSearchText(
+    [
+      ingredient.name,
+      ingredient.family ?? "",
+      categoryName ?? "",
+      ...(ingredient.aliases ?? []),
+    ].join(" "),
+  );
 
-  return haystack.includes(query);
+  return haystack.includes(normalizedQuery);
 }
 
 export function groupIngredientsByCategory(
@@ -41,7 +50,7 @@ export function groupIngredientsByCategory(
   categories: IngredientCategory[],
   query = "",
 ): Array<{ category: IngredientCategory; ingredients: Ingredient[] }> {
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeSearchText(query);
 
   return categories.flatMap((category) => {
     const items = ingredients.filter((ingredient) => {

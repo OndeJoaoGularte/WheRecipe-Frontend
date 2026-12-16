@@ -23,6 +23,7 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
   const pantry = usePantry();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const ingredientNames = getIngredientNameMap(
     ingredientsQuery.data ?? [],
@@ -68,6 +69,7 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
   const totalMinutes = recipe.prepTimeMinutes + recipe.cookTimeMinutes;
 
   function handleConfirm(updates: PantryUpdate[]) {
+    setSaveError(null);
     pantry.applyUpdates.mutate(updates, {
       onSuccess: () => {
         setDialogOpen(false);
@@ -75,6 +77,13 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
           updates.length === 0
             ? "Nenhuma alteração na despensa."
             : "Despensa atualizada com a sua escolha.",
+        );
+      },
+      onError: (err) => {
+        setSaveError(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível atualizar a despensa. Tente novamente.",
         );
       },
     });
@@ -153,6 +162,7 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
             type="button"
             onClick={() => {
               setFeedback(null);
+              setSaveError(null);
               setDialogOpen(true);
             }}
             className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)] sm:w-auto"
@@ -174,7 +184,11 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
           ingredientNames={ingredientNames}
           isLoadingPantry={pantry.isLoading}
           isSaving={pantry.applyUpdates.isPending}
-          onClose={() => setDialogOpen(false)}
+          error={saveError}
+          onClose={() => {
+            setSaveError(null);
+            setDialogOpen(false);
+          }}
           onConfirm={handleConfirm}
         />
       )}

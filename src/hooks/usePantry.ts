@@ -23,7 +23,7 @@ export function usePantry() {
 
   const query = useQuery({
     queryKey: pantryKey(userId ?? "anonymous"),
-    queryFn: () => getPantry(userId!),
+    queryFn: getPantry,
     enabled: Boolean(userId),
   });
 
@@ -33,7 +33,7 @@ export function usePantry() {
   };
 
   const upsert = useMutation({
-    mutationFn: (item: PantryItem) => upsertPantryItem(userId!, item),
+    mutationFn: (item: PantryItem) => upsertPantryItem(item),
     onMutate: cancelPantryQueries,
     onSuccess: (items) => {
       if (!userId) return;
@@ -42,7 +42,7 @@ export function usePantry() {
   });
 
   const remove = useMutation({
-    mutationFn: (ingredientId: string) => removePantryItem(userId!, ingredientId),
+    mutationFn: (ingredientId: string) => removePantryItem(ingredientId),
     onMutate: cancelPantryQueries,
     onSuccess: (items) => {
       if (!userId) return;
@@ -51,7 +51,7 @@ export function usePantry() {
   });
 
   const applyUpdates = useMutation({
-    mutationFn: (updates: PantryUpdate[]) => applyPantryUpdates(userId!, updates),
+    mutationFn: (updates: PantryUpdate[]) => applyPantryUpdates(updates),
     onMutate: cancelPantryQueries,
     onSuccess: (items) => {
       if (!userId) return;
