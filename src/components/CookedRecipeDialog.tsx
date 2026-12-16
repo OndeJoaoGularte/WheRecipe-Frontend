@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { X } from "lucide-react";
 import { buildConsumptionDraft } from "@/lib/consumption";
 import type { Ingredient, Recipe } from "@/types/recipe";
 import type { ConsumptionDraftItem, PantryItem, PantryUpdate } from "@/types/pantry";
@@ -94,7 +95,7 @@ function CookedRecipeDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--ink)]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cooked-dialog-title"
@@ -104,27 +105,38 @@ function CookedRecipeDialogContent({
         }
       }}
     >
-      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--line)] bg-[var(--background)] shadow-xl sm:rounded-2xl">
-        <div className="space-y-1 border-b border-[var(--line)] px-4 py-4 sm:px-5">
-          <h2
-            id="cooked-dialog-title"
-            className="font-display text-xl font-semibold text-[var(--ink)]"
+      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--line)] bg-[var(--background)] shadow-2xl sm:rounded-3xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-5 py-4">
+          <div className="space-y-1">
+            <h2
+              id="cooked-dialog-title"
+              className="font-display text-xl font-bold text-[var(--ink)]"
+            >
+              Atualizar despensa
+            </h2>
+            <p className="text-sm text-[var(--muted)]">
+              Você decide o que baixar. Deixe em branco para remover ou informe
+              quanto ainda resta.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={resetAndClose}
+            disabled={isSaving}
+            aria-label="Fechar"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--background)] hover:text-[var(--ink)] disabled:opacity-50"
           >
-            Atualizar despensa
-          </h2>
-          <p className="text-sm text-[var(--muted)]">
-            Você decide o que baixar. Deixe em branco para remover o item, ou
-            informe o que ainda resta (ex.: 1/2 pacote).
-          </p>
+            <X className="h-5 w-5" aria-hidden />
+          </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:max-h-[55dvh] sm:px-5">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4 sm:max-h-[55dvh]">
           {isLoadingPantry && (
             <p className="text-sm text-[var(--muted)]">Carregando despensa...</p>
           )}
 
           {!isLoadingPantry && drafts.length === 0 && (
-            <p className="rounded-xl border border-dashed border-[var(--line)] px-3 py-4 text-sm text-[var(--muted)]">
+            <p className="rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-4 py-5 text-sm text-[var(--muted)]">
               Nenhum item desta receita está na sua despensa. Nada será alterado.
             </p>
           )}
@@ -136,9 +148,9 @@ function CookedRecipeDialogContent({
             return (
               <div
                 key={item.ingredientId}
-                className="rounded-xl border border-[var(--line)] bg-white/80 p-3"
+                className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5"
               >
-                <label className="flex items-start gap-3">
+                <label className="flex cursor-pointer items-start gap-3">
                   <input
                     type="checkbox"
                     checked={item.include}
@@ -147,10 +159,10 @@ function CookedRecipeDialogContent({
                         include: event.target.checked,
                       })
                     }
-                    className="mt-1"
+                    className="mt-1 h-4 w-4 accent-[var(--secondary)]"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-[var(--ink)]">
+                    <span className="block font-display text-sm font-bold text-[var(--ink)]">
                       {name}
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--muted)]">
@@ -172,8 +184,8 @@ function CookedRecipeDialogContent({
                           remainingQuantity: event.target.value,
                         })
                       }
-                      placeholder="Ex.: 1/4 pacote"
-                      className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2.5 text-base outline-none focus:border-[var(--accent)] sm:text-sm"
+                      placeholder="Ex.: 1/2 pacote"
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3 py-2 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] sm:text-sm"
                     />
                   </label>
                 )}
@@ -183,17 +195,17 @@ function CookedRecipeDialogContent({
         </div>
 
         {error && (
-          <div className="border-t border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 sm:px-5">
+          <div className="border-t border-red-200 bg-red-50 px-5 py-2.5 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2 border-t border-[var(--line)] px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:flex-wrap sm:justify-end sm:px-5 sm:pb-4">
+        <div className="flex flex-col-reverse gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:pb-4">
           <button
             type="button"
             onClick={resetAndClose}
             disabled={isSaving}
-            className="min-h-11 rounded-full px-4 py-2.5 text-sm font-medium text-[var(--muted)] hover:bg-white/70 disabled:opacity-60"
+            className="min-h-11 rounded-full px-4 py-2.5 font-display text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--background)] disabled:opacity-60"
           >
             Agora não
           </button>
@@ -201,7 +213,7 @@ function CookedRecipeDialogContent({
             type="button"
             onClick={handleConfirm}
             disabled={isSaving || isLoadingPantry}
-            className="min-h-11 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-strong)] disabled:opacity-60"
+            className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--accent-strong)] hover:text-white disabled:opacity-60"
           >
             {isSaving ? "Salvando..." : "Confirmar baixa"}
           </button>

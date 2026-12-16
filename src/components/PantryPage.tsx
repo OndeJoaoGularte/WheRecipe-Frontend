@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChefHat } from "lucide-react";
 import PantryPanel from "@/components/PantryPanel";
 import { useIngredientMeta } from "@/hooks/useIngredientMeta";
 import { useIngredients } from "@/hooks/useIngredients";
@@ -17,73 +18,70 @@ export default function PantryPage() {
     ingredientsQuery.isLoading || metaQuery.isLoading || pantry.isLoading;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-3 py-3 sm:px-6 sm:py-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3 sm:mb-4 lg:shrink-0">
-        <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
+    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1.5">
+          <h1 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             Despensa
           </h1>
-          <p className="max-w-xl text-sm text-[var(--muted)]">
-            <span className="lg:hidden">
-              Adicione o que tem e confira os itens salvos. Depois use “Cozinhar”.
-            </span>
-            <span className="hidden lg:inline">
-              À esquerda você escolhe o que tem; à direita ficam os itens salvos.
-              Depois use “Fazer receita”.
-            </span>
+          <p className="max-w-xl text-sm text-[var(--muted)] sm:text-base">
+            Adicione o que você já tem em casa com um toque e ajuste as
+            quantidades quando quiser.
           </p>
         </div>
 
         {hasItems ? (
           <Link
             href="/cozinhar"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.22)] transition hover:bg-[var(--accent-strong)] hover:text-white"
           >
+            <ChefHat className="h-4 w-4" aria-hidden />
             Fazer receita
           </Link>
         ) : (
-          <p className="rounded-full border border-dashed border-[var(--line)] px-4 py-2 text-sm text-[var(--muted)]">
+          <p className="rounded-full border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--muted)] sm:text-sm">
             Adicione um item para liberar “Fazer receita”
           </p>
         )}
-      </div>
+      </header>
 
-      <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
-        {isLoading && (
-          <div className="h-48 animate-pulse rounded-2xl bg-[var(--accent-soft)]/60 lg:h-full" />
+      {isLoading && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="h-96 animate-pulse rounded-3xl border border-[var(--line)] bg-[var(--surface)]" />
+          <div className="h-96 animate-pulse rounded-3xl border border-[var(--line)] bg-[var(--surface)]" />
+        </div>
+      )}
+
+      {(ingredientsQuery.error || metaQuery.error || pantry.error) && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-5 text-sm text-red-700">
+          Não foi possível carregar a despensa.
+        </div>
+      )}
+
+      {mutationError && (
+        <div
+          role="alert"
+          className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {mutationError instanceof Error
+            ? mutationError.message
+            : "Não foi possível salvar a alteração na despensa."}
+        </div>
+      )}
+
+      {ingredientsQuery.data &&
+        metaQuery.data &&
+        !pantry.isLoading &&
+        !pantry.error && (
+          <PantryPanel
+            ingredients={ingredientsQuery.data}
+            categories={metaQuery.data.categories}
+            items={pantry.items}
+            isSaving={isSaving}
+            onUpsert={(item) => pantry.upsert.mutate(item)}
+            onRemove={(ingredientId) => pantry.remove.mutate(ingredientId)}
+          />
         )}
-
-        {(ingredientsQuery.error || metaQuery.error || pantry.error) && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-6 text-sm text-red-700">
-            Não foi possível carregar a despensa.
-          </div>
-        )}
-
-        {mutationError && (
-          <div
-            role="alert"
-            className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {mutationError instanceof Error
-              ? mutationError.message
-              : "Não foi possível salvar a alteração na despensa."}
-          </div>
-        )}
-
-        {ingredientsQuery.data &&
-          metaQuery.data &&
-          !pantry.isLoading &&
-          !pantry.error && (
-            <PantryPanel
-              ingredients={ingredientsQuery.data}
-              categories={metaQuery.data.categories}
-              items={pantry.items}
-              isSaving={isSaving}
-              onUpsert={(item) => pantry.upsert.mutate(item)}
-              onRemove={(ingredientId) => pantry.remove.mutate(ingredientId)}
-            />
-          )}
-      </div>
     </div>
   );
 }

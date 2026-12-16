@@ -6,20 +6,25 @@ import QueryProvider from "@/providers/QueryProvider";
 
 const quicksand = Quicksand({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-quicksand",
 });
 
 const splineSans = Spline_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-spline",
 });
 
 export const metadata: Metadata = {
-  title: "WheRecipe",
-  description: "Descubra receitas com os ingredientes que você tem em casa.",
+  title: "WheRecipe — o que eu faço com o que tenho aqui?",
+  description: "Descubra receitas com os ingredientes que você já tem em casa.",
   icons: {
-    icon: "/brand/logo.png",
-    apple: "/brand/logo-mark.png",
+    icon: [
+      { url: "/brand/wherecipe-favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: "/brand/apple-touch-icon.png",
   },
   appleWebApp: {
     capable: true,

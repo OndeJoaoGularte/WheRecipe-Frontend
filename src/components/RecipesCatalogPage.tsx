@@ -1,14 +1,71 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
 import RecipeCard from "@/components/RecipeCard";
+import { useIngredientMeta } from "@/hooks/useIngredientMeta";
+import { useIngredients } from "@/hooks/useIngredients";
+import { usePantry } from "@/hooks/usePantry";
 import { useRecipeCatalog } from "@/hooks/useRecipes";
-import { normalizeSearchText } from "@/lib/ingredients";
+import { normalizeSearchText, selectionCoversRequirement } from "@/lib/ingredients";
+import { getIngredientNameMap } from "@/services/ingredients";
+import type { Recipe, RecipeMatch } from "@/types/recipe";
+
+function computeLocalMatch(
+  recipe: Recipe,
+  selectedIds: Set<string>,
+  ingredients: ReturnType<typeof useIngredients>["data"],
+): Pick<
+  RecipeMatch,
+  "matchedIngredientIds" | "missingIngredientIds" | "isComplete" | "matchRatio"
+> | undefined {
+  if (selectedIds.size === 0 || !ingredients) return undefined;
+
+  const required = recipe.ingredients.filter((item) => !item.optional);
+  if (required.length === 0) return undefined;
+
+  const matchedIngredientIds: string[] = [];
+  const missingIngredientIds: string[] = [];
+
+  for (const item of required) {
+    if (selectionCoversRequirement(item.ingredientId, selectedIds, ingredients)) {
+      matchedIngredientIds.push(item.ingredientId);
+    } else {
+      missingIngredientIds.push(item.ingredientId);
+    }
+  }
+
+  if (matchedIngredientIds.length === 0) return undefined;
+
+  return {
+    matchedIngredientIds,
+    missingIngredientIds,
+    matchRatio: matchedIngredientIds.length / required.length,
+    isComplete: missingIngredientIds.length === 0,
+  };
+}
 
 export default function RecipesCatalogPage() {
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const recipesQuery = useRecipeCatalog();
+  const ingredientsQuery = useIngredients();
+  const metaQuery = useIngredientMeta();
+  const pantry = usePantry();
+
+  const ingredientNames = useMemo(
+    () =>
+      getIngredientNameMap(
+        ingredientsQuery.data ?? [],
+        metaQuery.data?.families ?? [],
+      ),
+    [ingredientsQuery.data, metaQuery.data?.families],
+  );
+
+  const pantryIdSet = useMemo(
+    () => new Set(pantry.ingredientIds),
+    [pantry.ingredientIds],
+  );
 
   const tags = useMemo(() => {
     const unique = new Set<string>();
@@ -35,89 +92,110 @@ export default function RecipesCatalogPage() {
   }, [activeTag, recipesQuery.data, search]);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-6 sm:py-6">
-      <div className="mx-auto w-full max-w-6xl pb-4">
-        <header className="max-w-2xl space-y-2">
-          <h1 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-            Receitas
-          </h1>
-          <p className="text-sm text-[var(--muted)] sm:text-base">
-            Procure um prato específico quando você já sabe o que quer — sem
-            passar pela despensa.
-          </p>
-        </header>
+    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <header className="max-w-2xl space-y-1.5">
+        <h1 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+          Catálogo de receitas
+        </h1>
+        <p className="text-sm text-[var(--muted)] sm:text-base">
+          Explore todo o acervo por nome ou categoria. Se você já salvou itens
+          na despensa, mostramos o que combina.
+        </p>
+      </header>
 
-        <div className="mt-5 space-y-4 sm:mt-6">
+      <div className="mt-6 space-y-4">
+        <div className="relative max-w-xl">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--muted)]"
+            aria-hidden
+          />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar por nome, tag ou descrição..."
-            className="w-full max-w-xl rounded-xl border border-[var(--line)] bg-white/80 px-4 py-3 text-base text-[var(--ink)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] sm:text-sm"
+            className="w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-3 pr-10 pl-11 text-base text-[var(--ink)] shadow-[0_1px_3px_rgba(41,37,36,0.03)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--secondary)] focus:ring-2 focus:ring-[var(--secondary-soft)] sm:text-sm"
           />
-
-          {tags.length > 0 && (
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <button
-                type="button"
-                onClick={() => setActiveTag(null)}
-                className={
-                  activeTag === null
-                    ? "shrink-0 rounded-full bg-[var(--accent)] px-3 py-2 text-sm font-medium text-white"
-                    : "shrink-0 rounded-full border border-[var(--line)] bg-white/70 px-3 py-2 text-sm text-[var(--ink)]"
-                }
-              >
-                Todas
-              </button>
-              {tags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setActiveTag(tag === activeTag ? null : tag)}
-                  className={
-                    activeTag === tag
-                      ? "shrink-0 rounded-full bg-[var(--accent)] px-3 py-2 text-sm font-medium text-white"
-                      : "shrink-0 rounded-full border border-[var(--line)] bg-white/70 px-3 py-2 text-sm text-[var(--ink)]"
-                  }
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Limpar busca"
+              className="absolute top-1/2 right-3 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--background)] hover:text-[var(--ink)]"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
           )}
         </div>
 
-        {recipesQuery.isLoading && (
-          <div className="mt-6 grid gap-3 md:grid-cols-2">
-            {[0, 1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="h-36 animate-pulse rounded-2xl bg-[var(--accent-soft)]/60"
-              />
+        {tags.length > 0 && (
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => setActiveTag(null)}
+              className={
+                activeTag === null
+                  ? "shrink-0 rounded-full bg-[var(--secondary)] px-3.5 py-2 font-display text-xs font-bold text-[var(--background)] transition"
+                  : "shrink-0 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--secondary)]"
+              }
+            >
+              Todas ({recipesQuery.data?.length ?? 0})
+            </button>
+            {tags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setActiveTag(tag === activeTag ? null : tag)}
+                className={
+                  activeTag === tag
+                    ? "shrink-0 rounded-full bg-[var(--secondary)] px-3.5 py-2 font-display text-xs font-bold text-[var(--background)] transition"
+                    : "shrink-0 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--secondary)]"
+                }
+              >
+                {tag}
+              </button>
             ))}
           </div>
-        )}
-
-        {recipesQuery.error && (
-          <p className="mt-6 text-sm text-red-700">
-            Não foi possível carregar as receitas.
-          </p>
-        )}
-
-        {!recipesQuery.isLoading && !recipesQuery.error && (
-          <div className="mt-6 grid gap-3 md:grid-cols-2">
-            {filtered.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        )}
-
-        {!recipesQuery.isLoading && filtered.length === 0 && (
-          <p className="mt-6 text-sm text-[var(--muted)]">
-            Nenhuma receita encontrada para essa busca.
-          </p>
         )}
       </div>
+
+      {recipesQuery.isLoading && (
+        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2, 3, 4, 5].map((item) => (
+            <div
+              key={item}
+              className="h-44 animate-pulse rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
+            />
+          ))}
+        </div>
+      )}
+
+      {recipesQuery.error && (
+        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+          Não foi possível carregar as receitas.
+        </div>
+      )}
+
+      {!recipesQuery.isLoading && !recipesQuery.error && (
+        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((recipe) => (
+            <RecipeCard
+              key={recipe.id}
+              recipe={recipe}
+              match={computeLocalMatch(recipe, pantryIdSet, ingredientsQuery.data)}
+              ingredientNames={ingredientNames}
+            />
+          ))}
+        </div>
+      )}
+
+      {!recipesQuery.isLoading && !recipesQuery.error && filtered.length === 0 && (
+        <div className="mt-6 rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-10 text-center">
+          <p className="text-sm text-[var(--muted)]">
+            Nenhuma receita encontrada para essa busca.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

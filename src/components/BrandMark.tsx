@@ -4,60 +4,85 @@ import Link from "next/link";
 type BrandMarkProps = {
   href?: string | null;
   size?: "sm" | "md" | "lg";
-  showWordmark?: boolean;
-  /** `transparent` = pin solto; `mark` = versão com fundo roxo */
-  variant?: "transparent" | "mark";
+  /**
+   * `horizontal`: pin + wordmark oficial ("Whe" Índigo + "Recipe" Laranja)
+   * `tagline`: horizontal com a frase "o que eu faço com o que tenho aqui?"
+   * `symbol`: somente o pin da tigela sorridente
+   * `appIcon`: ícone quadrado com fundo Índigo
+   * `negative`: versão horizontal negativa para fundos escuros (Carvão/Índigo)
+   */
+  variant?: "horizontal" | "tagline" | "symbol" | "appIcon" | "negative";
   className?: string;
 };
 
-const sizes = {
-  sm: { box: 28, text: "text-xl" },
-  md: { box: 36, text: "text-2xl" },
-  lg: { box: 88, text: "text-4xl" },
+const assetMap = {
+  horizontal: {
+    src: "/brand/wherecipe-logo-cor.svg",
+    width: 1051,
+    height: 239,
+    alt: "WheRecipe",
+    heights: { sm: "h-7", md: "h-9", lg: "h-12" },
+  },
+  negative: {
+    src: "/brand/wherecipe-logo-negativo.svg",
+    width: 1051,
+    height: 239,
+    alt: "WheRecipe",
+    heights: { sm: "h-7", md: "h-9", lg: "h-12" },
+  },
+  tagline: {
+    src: "/brand/wherecipe-logo-frase-cor.svg",
+    width: 1051,
+    height: 329,
+    alt: "WheRecipe — o que eu faço com o que tenho aqui?",
+    heights: { sm: "h-10", md: "h-14", lg: "h-20 sm:h-24" },
+  },
+  symbol: {
+    src: "/brand/wherecipe-simbolo-cor.svg",
+    width: 176,
+    height: 231,
+    alt: "WheRecipe",
+    heights: { sm: "h-7", md: "h-10", lg: "h-16" },
+  },
+  appIcon: {
+    src: "/brand/wherecipe-icone-app.svg",
+    width: 1024,
+    height: 1024,
+    alt: "WheRecipe",
+    heights: { sm: "h-9", md: "h-14", lg: "h-20 sm:h-24" },
+  },
 } as const;
 
 export default function BrandMark({
   href = "/",
   size = "md",
-  showWordmark = true,
-  variant = "transparent",
+  variant = "horizontal",
   className = "",
 }: BrandMarkProps) {
-  const { box, text } = sizes[size];
-  const src = variant === "mark" ? "/brand/logo-mark.png" : "/brand/logo.png";
-  const rounded = variant === "mark" ? "rounded-2xl" : "";
+  const asset = assetMap[variant];
+  const rounded = variant === "appIcon" ? "rounded-2xl shadow-md" : "";
 
   const content = (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <span
-        className={`relative shrink-0 overflow-hidden ${rounded}`}
-        style={{ width: box, height: box }}
-      >
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes={`${box}px`}
-          className="object-contain"
-          priority
-        />
-      </span>
-      {showWordmark ? (
-        <span
-          className={`font-display font-bold tracking-tight text-[var(--secondary)] ${text}`}
-        >
-          WheRecipe
-        </span>
-      ) : (
-        <span className="sr-only">WheRecipe</span>
-      )}
+    <span className={`inline-flex items-center ${className}`}>
+      <Image
+        src={asset.src}
+        alt={asset.alt}
+        width={asset.width}
+        height={asset.height}
+        className={`w-auto ${asset.heights[size]} ${rounded}`}
+        priority
+      />
     </span>
   );
 
   if (!href) return content;
 
   return (
-    <Link href={href} className="inline-flex items-center no-underline">
+    <Link
+      href={href}
+      aria-label="WheRecipe — início"
+      className="inline-flex items-center no-underline transition-opacity hover:opacity-90"
+    >
       {content}
     </Link>
   );

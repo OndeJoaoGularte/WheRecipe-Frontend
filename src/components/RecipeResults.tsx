@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2, Sparkles } from "lucide-react";
 import RecipeCard from "@/components/RecipeCard";
 import type { RecipeMatch } from "@/types/recipe";
 
@@ -18,75 +19,106 @@ export default function RecipeResults({
   hasSelection,
   error,
 }: RecipeResultsProps) {
+  const completeMatches = matches.filter((item) => item.isComplete);
+  const partialMatches = matches.filter((item) => !item.isComplete);
+
   return (
-    <section
-      className="flex min-h-0 flex-1 flex-col"
-      aria-labelledby="results-heading"
-    >
-      <div className="shrink-0 space-y-1 pb-4">
-        <h2
-          id="results-heading"
-          className="font-display text-xl font-semibold text-[var(--ink)]"
+    <section className="space-y-6" aria-labelledby="results-heading">
+      <h2 id="results-heading" className="sr-only">
+        Sugestões de receitas
+      </h2>
+
+      {!hasSelection && (
+        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-10 text-center">
+          <p className="text-sm text-[var(--muted)]">
+            Cadastre pelo menos um item na despensa para ver sugestões.
+          </p>
+        </div>
+      )}
+
+      {hasSelection && isLoading && (
+        <div
+          className="grid gap-4 md:grid-cols-2"
+          aria-busy="true"
+          aria-live="polite"
         >
-          Sugestões
-        </h2>
-        <p className="text-sm text-[var(--muted)]">
-          {hasSelection
-            ? isLoading
-              ? "Buscando receitas com a sua despensa..."
-              : `${matches.length} ${matches.length === 1 ? "opção" : "opções"} com o que você tem.`
-            : "Cadastre itens na despensa para ver sugestões."}
-        </p>
-      </div>
+          {[0, 1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-44 animate-pulse rounded-2xl border border-[var(--line)] bg-[var(--surface)]"
+            />
+          ))}
+        </div>
+      )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-        {!hasSelection && (
-          <div className="flex h-full min-h-40 items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-white/50 px-4 py-8 text-center">
-            <p className="text-sm text-[var(--muted)]">
-              Cadastre pelo menos um item na despensa para ver sugestões.
-            </p>
+      {hasSelection && error && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-sm text-red-700">
+          Não foi possível carregar as receitas. Tente novamente.
+        </div>
+      )}
+
+      {hasSelection && !isLoading && !error && matches.length === 0 && (
+        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-10 text-center">
+          <p className="max-w-md text-sm leading-relaxed text-[var(--muted)]">
+            Nenhuma receita combina com esse filtro ainda. Tente limpar o filtro
+            ou adicionar mais itens à despensa.
+          </p>
+        </div>
+      )}
+
+      {hasSelection && !isLoading && !error && completeMatches.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
+              <CheckCircle2 className="h-4 w-4" aria-hidden />
+            </span>
+            <h3 className="font-display text-lg font-bold text-[var(--ink)]">
+              Prontas para fazer agora
+            </h3>
+            <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-0.5 font-display text-xs font-bold text-[var(--success)]">
+              {completeMatches.length}
+            </span>
           </div>
-        )}
 
-        {hasSelection && isLoading && (
-          <div className="space-y-3" aria-busy="true" aria-live="polite">
-            {[0, 1, 2].map((item) => (
-              <div
-                key={item}
-                className="h-28 animate-pulse rounded-2xl bg-[var(--accent-soft)]/60"
+          <div className="grid gap-4 md:grid-cols-2">
+            {completeMatches.map((match) => (
+              <RecipeCard
+                key={match.recipe.id}
+                recipe={match.recipe}
+                match={match}
+                ingredientNames={ingredientNames}
               />
             ))}
           </div>
-        )}
+        </div>
+      )}
 
-        {hasSelection && error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-6 text-sm text-red-700">
-            Não foi possível carregar as receitas. Tente novamente.
+      {hasSelection && !isLoading && !error && partialMatches.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--highlight-soft)] text-[var(--ink)]">
+              <Sparkles className="h-4 w-4" aria-hidden />
+            </span>
+            <h3 className="font-display text-lg font-bold text-[var(--ink)]">
+              Quase lá — falta pouco
+            </h3>
+            <span className="rounded-full bg-[var(--highlight-soft)] px-2.5 py-0.5 font-display text-xs font-bold text-[var(--ink)]">
+              {partialMatches.length}
+            </span>
           </div>
-        )}
 
-        {hasSelection && !isLoading && !error && matches.length === 0 && (
-          <div className="flex h-full min-h-40 items-center justify-center rounded-2xl border border-dashed border-[var(--line)] bg-white/50 px-4 py-8 text-center">
-            <p className="text-sm text-[var(--muted)]">
-              Nenhuma receita combina com esses ingredientes ainda. Tente
-              adicionar mais itens ou mudar a combinação.
-            </p>
-          </div>
-        )}
-
-        {hasSelection && !isLoading && !error && matches.length > 0 && (
-          <div className="space-y-3 pb-2">
-            {matches.map((match) => (
-            <RecipeCard
-              key={match.recipe.id}
-              recipe={match.recipe}
-              match={match}
-              ingredientNames={ingredientNames}
-            />
+          <div className="grid gap-4 md:grid-cols-2">
+            {partialMatches.map((match) => (
+              <RecipeCard
+                key={match.recipe.id}
+                recipe={match.recipe}
+                match={match}
+                ingredientNames={ingredientNames}
+              />
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

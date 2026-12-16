@@ -8,9 +8,9 @@ export default function AppSectionLayout({
 }>) {
   return (
     <AuthGate>
-      <div className="flex h-dvh min-h-0 flex-col overflow-hidden">
+      <div className="flex min-h-dvh flex-col">
         <AppNav />
-        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0 lg:flex lg:flex-col lg:overflow-hidden">
+        <main className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8">
           {children}
         </main>
       </div>

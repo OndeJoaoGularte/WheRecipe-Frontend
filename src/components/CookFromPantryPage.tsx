@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo, useState } from "react";
+import { CheckCircle2, Clock, Refrigerator, SlidersHorizontal } from "lucide-react";
 import RecipeResults from "@/components/RecipeResults";
 import { useIngredientMeta } from "@/hooks/useIngredientMeta";
 import { useIngredients } from "@/hooks/useIngredients";
@@ -8,68 +10,157 @@ import { usePantry } from "@/hooks/usePantry";
 import { useRecipeMatches } from "@/hooks/useRecipes";
 import { getIngredientNameMap } from "@/services/ingredients";
 
+type MatchFilter = "all" | "complete" | "quick";
+
 export default function CookFromPantryPage() {
   const ingredientsQuery = useIngredients();
   const metaQuery = useIngredientMeta();
   const pantry = usePantry();
   const matchesQuery = useRecipeMatches(pantry.ingredientIds);
-  const ingredientNames = getIngredientNameMap(
-    ingredientsQuery.data ?? [],
-    metaQuery.data?.families ?? [],
+  const [filter, setFilter] = useState<MatchFilter>("all");
+
+  const ingredientNames = useMemo(
+    () =>
+      getIngredientNameMap(
+        ingredientsQuery.data ?? [],
+        metaQuery.data?.families ?? [],
+      ),
+    [ingredientsQuery.data, metaQuery.data?.families],
   );
+
   const hasItems = pantry.ingredientIds.length > 0;
+  const allMatches = useMemo(() => matchesQuery.data ?? [], [matchesQuery.data]);
+  const completeCount = useMemo(
+    () => allMatches.filter((m) => m.isComplete).length,
+    [allMatches],
+  );
+  const quickCount = useMemo(
+    () =>
+      allMatches.filter(
+        (m) => m.recipe.prepTimeMinutes + m.recipe.cookTimeMinutes <= 20,
+      ).length,
+    [allMatches],
+  );
+
+  const filteredMatches = useMemo(() => {
+    if (filter === "complete") {
+      return allMatches.filter((m) => m.isComplete);
+    }
+    if (filter === "quick") {
+      return allMatches.filter(
+        (m) => m.recipe.prepTimeMinutes + m.recipe.cookTimeMinutes <= 20,
+      );
+    }
+    return allMatches;
+  }, [allMatches, filter]);
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden px-3 py-3 sm:px-6 sm:py-4">
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white/60 p-3 sm:p-5">
-        <div className="shrink-0 space-y-3 pb-3 sm:pb-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 space-y-1">
-              <h1 className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
-                Fazer receita
-              </h1>
-              <p className="text-sm text-[var(--muted)]">
-                Sugestões com base nos itens salvos na sua despensa.
-              </p>
-            </div>
-            <Link
-              href="/despensa"
-              className="inline-flex min-h-11 items-center rounded-full border border-[var(--line)] bg-white/80 px-4 py-2 text-sm font-medium text-[var(--secondary)] transition hover:border-[var(--accent)]"
-            >
-              Editar despensa
-            </Link>
-          </div>
-
-          {hasItems && (
-            <p className="text-xs text-[var(--muted)]">
-              {pantry.items.length}{" "}
-              {pantry.items.length === 1 ? "item" : "itens"} na despensa
-            </p>
-          )}
+    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+            Fazer receita
+          </h1>
+          <p className="max-w-xl text-sm text-[var(--muted)] sm:text-base">
+            O que dá para preparar hoje usando o que já está salvo na sua
+            despensa.
+          </p>
         </div>
 
-        {!hasItems && !pantry.isLoading ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-[var(--line)] px-4 py-10 text-center">
-            <p className="text-sm text-[var(--muted)]">
-              Sua despensa está vazia. Cadastre o que você tem e volte aqui.
+        <Link
+          href="/despensa"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 font-display text-sm font-bold text-[var(--secondary)] shadow-xs transition hover:border-[var(--secondary)] hover:bg-[var(--secondary-soft)]"
+        >
+          <Refrigerator className="h-4 w-4" aria-hidden />
+          Editar despensa
+          {hasItems && (
+            <span className="rounded-full bg-[var(--secondary-soft)] px-2 py-0.5 text-xs text-[var(--secondary)]">
+              {pantry.items.length}
+            </span>
+          )}
+        </Link>
+      </header>
+
+      {!hasItems && !pantry.isLoading ? (
+        <div className="mt-6 flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-14 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--secondary-soft)] text-[var(--secondary)]">
+            <Refrigerator className="h-6 w-6" aria-hidden />
+          </span>
+          <div className="space-y-1">
+            <p className="font-display text-lg font-bold text-[var(--ink)]">
+              Sua despensa está vazia
             </p>
-            <Link
-              href="/despensa"
-              className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-strong)]"
-            >
-              Ir para a despensa
-            </Link>
+            <p className="max-w-sm text-sm text-[var(--muted)]">
+              Cadastre os itens que você tem em casa para descobrir o que dá
+              para cozinhar agora.
+            </p>
           </div>
-        ) : (
+          <Link
+            href="/despensa"
+            className="inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 py-2.5 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--accent-strong)] hover:text-white"
+          >
+            Ir para a despensa
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-6 space-y-6">
+          {/* Quick Filter Bar */}
+          {allMatches.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+                Filtrar:
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setFilter("all")}
+                className={
+                  filter === "all"
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-[var(--secondary)] px-3.5 py-1.5 font-display text-xs font-bold text-[var(--background)] transition"
+                    : "inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--secondary)]"
+                }
+              >
+                Todas ({allMatches.length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFilter("complete")}
+                className={
+                  filter === "complete"
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-[var(--success)] px-3.5 py-1.5 font-display text-xs font-bold text-white transition"
+                    : "inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--success)]"
+                }
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                Só completas ({completeCount})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFilter("quick")}
+                className={
+                  filter === "quick"
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-[var(--highlight)] px-3.5 py-1.5 font-display text-xs font-bold text-[var(--ink)] transition"
+                    : "inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+                }
+              >
+                <Clock className="h-3.5 w-3.5" aria-hidden />
+                Até 20 min ({quickCount})
+              </button>
+            </div>
+          )}
+
           <RecipeResults
-            matches={matchesQuery.data ?? []}
+            matches={filteredMatches}
             ingredientNames={ingredientNames}
             isLoading={matchesQuery.isLoading || pantry.isLoading}
             hasSelection={hasItems}
             error={matchesQuery.error}
           />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

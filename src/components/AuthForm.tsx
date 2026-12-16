@@ -56,99 +56,101 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-      <BrandMark href="/" size="md" />
+      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_12px_32px_rgba(41,37,36,0.06)] sm:p-8">
+        <BrandMark href="/" size="md" variant="horizontal" />
 
-      <h1 className="mt-8 font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-        {mode === "login" ? "Entrar" : "Criar conta"}
-      </h1>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        {mode === "login"
-          ? "Acesse sua despensa e continue de onde parou."
-          : "Cadastre-se para guardar os itens da sua despensa."}
-      </p>
+        <h1 className="mt-7 font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+          {mode === "login" ? "Entrar" : "Criar conta"}
+        </h1>
+        <p className="mt-1.5 text-sm text-[var(--muted)]">
+          {mode === "login"
+            ? "Acesse sua despensa e continue de onde parou."
+            : "Cadastre-se para guardar os itens da sua despensa."}
+        </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        {mode === "register" && (
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {mode === "register" && (
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium text-[var(--ink)]">Nome</span>
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                autoComplete="name"
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 py-3 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--secondary-soft)] sm:text-sm"
+              />
+            </label>
+          )}
+
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium text-[var(--ink)]">Nome</span>
+            <span className="text-sm font-medium text-[var(--ink)]">E-mail</span>
             <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               required
-              autoComplete="name"
-              className="w-full rounded-xl border border-[var(--line)] bg-white/80 px-4 py-3 text-base text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
+              autoComplete="email"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 py-3 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--secondary-soft)] sm:text-sm"
             />
           </label>
-        )}
 
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-[var(--ink)]">E-mail</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            autoComplete="email"
-            className="w-full rounded-xl border border-[var(--line)] bg-white/80 px-4 py-3 text-base text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
-          />
-        </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-[var(--ink)]">Senha</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={8}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-4 py-3 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--secondary-soft)] sm:text-sm"
+            />
+          </label>
 
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-[var(--ink)]">Senha</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            minLength={8}
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
-            className="w-full rounded-xl border border-[var(--line)] bg-white/80 px-4 py-3 text-base text-[var(--ink)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
-          />
-        </label>
+          {error && (
+            <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+              {error}
+            </p>
+          )}
 
-        {error && (
-          <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-full bg-[var(--accent)] px-4 py-3 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.2)] transition hover:bg-[var(--accent-strong)] hover:text-white disabled:opacity-60"
+          >
+            {isSubmitting
+              ? "Aguarde..."
+              : mode === "login"
+                ? "Entrar"
+                : "Criar conta"}
+          </button>
+        </form>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)] disabled:opacity-60"
-        >
-          {isSubmitting
-            ? "Aguarde..."
-            : mode === "login"
-              ? "Entrar"
-              : "Criar conta"}
-        </button>
-      </form>
-
-      <p className="mt-6 text-sm text-[var(--muted)]">
-        {mode === "login" ? (
-          <>
-            Ainda não tem conta?{" "}
-            <Link
-              href={`/cadastro?next=${encodeURIComponent(next)}`}
-              className="font-medium text-[var(--secondary)] underline-offset-4 hover:underline"
-            >
-              Cadastre-se
-            </Link>
-          </>
-        ) : (
-          <>
-            Já tem conta?{" "}
-            <Link
-              href={`/entrar?next=${encodeURIComponent(next)}`}
-              className="font-medium text-[var(--secondary)] underline-offset-4 hover:underline"
-            >
-              Entrar
-            </Link>
-          </>
-        )}
-      </p>
+        <p className="mt-6 text-center text-sm text-[var(--muted)]">
+          {mode === "login" ? (
+            <>
+              Ainda não tem conta?{" "}
+              <Link
+                href={`/cadastro?next=${encodeURIComponent(next)}`}
+                className="font-display font-bold text-[var(--accent-text)] underline-offset-4 hover:underline"
+              >
+                Cadastre-se
+              </Link>
+            </>
+          ) : (
+            <>
+              Já tem conta?{" "}
+              <Link
+                href={`/entrar?next=${encodeURIComponent(next)}`}
+                className="font-display font-bold text-[var(--accent-text)] underline-offset-4 hover:underline"
+              >
+                Entrar
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
     </div>
   );
 }
