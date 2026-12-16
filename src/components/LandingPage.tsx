@@ -45,7 +45,7 @@ const features = [
     href: "/receitas",
     icon: BookOpen,
     title: "Catálogo interativo",
-    text: "Checklist de preparo, status da despensa em cada item e informação nutricional.",
+    text: "Explore receitas por tags, acompanhe o preparo passo a passo e veja o status da despensa em cada item.",
   },
 ];
 
@@ -69,7 +69,7 @@ export default function LandingPage() {
             <>
               <Link
                 href="/despensa"
-                className="rounded-full bg-[var(--accent)] px-4 py-2 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--accent-strong)] hover:text-white"
+                className="rounded-full bg-[var(--accent)] px-4 py-2 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)]"
               >
                 <span className="sm:hidden">Despensa</span>
                 <span className="hidden sm:inline">Abrir despensa</span>
@@ -93,7 +93,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/cadastro"
-                className="min-h-10 rounded-full bg-[var(--accent)] px-4 py-2 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--accent-strong)] hover:text-white"
+                className="min-h-10 rounded-full bg-[var(--accent)] px-4 py-2 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)]"
               >
                 Criar conta
               </Link>
@@ -137,7 +137,7 @@ export default function LandingPage() {
             <>
               <Link
                 href="/despensa"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 font-display text-base font-bold text-[var(--ink)] shadow-[0_12px_28px_rgba(249,115,22,0.25)] transition hover:bg-[var(--accent-strong)] hover:text-white"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 font-display text-base font-bold text-[var(--ink)] shadow-[0_12px_28px_rgba(249,115,22,0.25)] transition hover:bg-[var(--highlight)]"
               >
                 Ir para a despensa
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -154,7 +154,7 @@ export default function LandingPage() {
             <>
               <Link
                 href="/cadastro"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 font-display text-base font-bold text-[var(--ink)] shadow-[0_12px_28px_rgba(249,115,22,0.25)] transition hover:bg-[var(--accent-strong)] hover:text-white"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 py-3.5 font-display text-base font-bold text-[var(--ink)] shadow-[0_12px_28px_rgba(249,115,22,0.25)] transition hover:bg-[var(--highlight)]"
               >
                 Começar agora
                 <ArrowRight className="h-4 w-4" aria-hidden />

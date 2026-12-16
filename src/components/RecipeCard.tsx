@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, Clock, Flame, Users } from "lucide-react";
+import { CheckCircle2, Clock, Users } from "lucide-react";
 import { formatMinutes, formatServings } from "@/lib/format";
 import type { Recipe, RecipeMatch } from "@/types/recipe";
 
@@ -101,12 +101,6 @@ export default function RecipeCard({
             <Users className="h-3.5 w-3.5 text-[var(--secondary)]" aria-hidden />
             {formatServings(recipe.servings)}
           </span>
-          {recipe.nutrition && (
-            <span className="inline-flex items-center gap-1.5">
-              <Flame className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden />
-              {recipe.nutrition.calories} kcal
-            </span>
-          )}
         </div>
 
         {recipe.tags.length > 0 && !match && (

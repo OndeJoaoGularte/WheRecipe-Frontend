@@ -117,7 +117,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-full bg-[var(--accent)] px-4 py-3 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.2)] transition hover:bg-[var(--accent-strong)] hover:text-white disabled:opacity-60"
+            className="w-full rounded-full bg-[var(--accent)] px-4 py-3 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.2)] transition hover:bg-[var(--highlight)] disabled:opacity-60"
           >
             {isSubmitting
               ? "Aguarde..."

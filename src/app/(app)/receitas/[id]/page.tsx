@@ -289,35 +289,6 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
     });
   }
 
-  const nutritionItems = recipe.nutrition
-    ? [
-        {
-          label: "Proteínas",
-          value: recipe.nutrition.protein,
-          unit: "g",
-          accent: "bg-[var(--secondary)]",
-        },
-        {
-          label: "Carboidratos",
-          value: recipe.nutrition.carbs,
-          unit: "g",
-          accent: "bg-[var(--accent)]",
-        },
-        {
-          label: "Gorduras",
-          value: recipe.nutrition.fat,
-          unit: "g",
-          accent: "bg-[var(--highlight)]",
-        },
-        {
-          label: "Açúcares",
-          value: recipe.nutrition.sugar,
-          unit: "g",
-          accent: "bg-[var(--muted)]",
-        },
-      ]
-    : [];
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
       {/* Top breadcrumb */}
@@ -488,7 +459,7 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
 
       {/* Main 2-column content */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[360px_1fr] lg:items-start lg:gap-8">
-        {/* Left Column: Sticky Ingredients + Nutrition */}
+        {/* Left Column: Sticky Ingredients */}
         <aside className="space-y-5 lg:sticky lg:top-20">
           {/* Ingredients Card */}
           <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_2px_10px_rgba(41,37,36,0.03)]">
@@ -577,55 +548,6 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
               })}
             </ul>
           </section>
-
-          {/* Nutrition Card */}
-          {recipe.nutrition && (
-            <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_2px_10px_rgba(41,37,36,0.03)]">
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 className="font-display text-base font-bold text-[var(--ink)]">
-                  Informação nutricional
-                </h2>
-                <span className="text-xs text-[var(--muted)]">por porção</span>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between rounded-2xl bg-[var(--background)] px-4 py-3">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-                  Valor energético
-                </span>
-                <span className="font-display text-2xl font-bold text-[var(--ink)]">
-                  {recipe.nutrition.calories}{" "}
-                  <span className="text-sm font-semibold text-[var(--muted)]">
-                    kcal
-                  </span>
-                </span>
-              </div>
-
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {nutritionItems.map((macro) => (
-                  <div
-                    key={macro.label}
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`h-2 w-2 rounded-full ${macro.accent}`}
-                        aria-hidden
-                      />
-                      <span className="text-xs text-[var(--muted)]">
-                        {macro.label}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-display text-base font-bold text-[var(--ink)]">
-                      {macro.value}
-                      <span className="ml-0.5 text-xs font-medium text-[var(--muted)]">
-                        {macro.unit}
-                      </span>
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </aside>
 
         {/* Right Column: Interactive Steps + Indigo Brand CTA */}

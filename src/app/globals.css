@@ -79,6 +79,11 @@ select {
   touch-action: manipulation;
 }
 
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
 .font-display {
   font-family: var(--font-quicksand), var(--font-spline), system-ui, sans-serif;
 }

@@ -33,7 +33,7 @@ export default function PantryPage() {
         {hasItems ? (
           <Link
             href="/cozinhar"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.22)] transition hover:bg-[var(--accent-strong)] hover:text-white"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.22)] transition hover:bg-[var(--highlight)]"
           >
             <ChefHat className="h-4 w-4" aria-hidden />
             Fazer receita

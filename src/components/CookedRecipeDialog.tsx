@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { buildConsumptionDraft } from "@/lib/consumption";
 import type { Ingredient, Recipe } from "@/types/recipe";
@@ -44,6 +44,16 @@ function CookedRecipeDialogContent({
   const [overrides, setOverrides] = useState<
     Record<string, Partial<ConsumptionDraftItem>>
   >({});
+  const dialogPanelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    dialogPanelRef.current?.focus();
+
+    return () => {
+      previouslyFocused?.focus?.();
+    };
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -105,7 +115,11 @@ function CookedRecipeDialogContent({
         }
       }}
     >
-      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--line)] bg-[var(--background)] shadow-2xl sm:rounded-3xl">
+      <div
+        ref={dialogPanelRef}
+        tabIndex={-1}
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--line)] bg-[var(--background)] shadow-2xl outline-none sm:rounded-3xl"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-5 py-4">
           <div className="space-y-1">
             <h2
@@ -213,7 +227,7 @@ function CookedRecipeDialogContent({
             type="button"
             onClick={handleConfirm}
             disabled={isSaving || isLoadingPantry}
-            className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--accent-strong)] hover:text-white disabled:opacity-60"
+            className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)] disabled:opacity-60"
           >
             {isSaving ? "Salvando..." : "Confirmar baixa"}
           </button>
