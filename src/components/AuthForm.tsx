@@ -18,7 +18,8 @@ function sanitizeNextPath(raw: string | null): string {
 }
 
 export default function AuthForm({ mode }: AuthFormProps) {
-  const { user, isLoading, login, register } = useAuth();
+  const { user, isLoading, sessionError, retrySession, login, register } =
+    useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = sanitizeNextPath(searchParams.get("next"));
@@ -68,6 +69,19 @@ export default function AuthForm({ mode }: AuthFormProps) {
             : "Cadastre-se para guardar os itens da sua despensa."}
         </p>
 
+        {sessionError && (
+          <div className="mt-4 space-y-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            <p>{sessionError}</p>
+            <button
+              type="button"
+              onClick={() => void retrySession()}
+              className="font-display text-sm font-bold underline-offset-4 hover:underline"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {mode === "register" && (
             <label className="block space-y-1.5">
@@ -109,7 +123,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </label>
 
           {error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+            >
               {error}
             </p>
           )}

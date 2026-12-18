@@ -116,6 +116,11 @@ export default function WeekPlannerPage() {
     );
   }, [ingredientsQuery.data, metaQuery.data, selectedRecipes]);
 
+  const isLoading =
+    recipesQuery.isLoading || ingredientsQuery.isLoading || metaQuery.isLoading;
+  const loadError =
+    recipesQuery.error || ingredientsQuery.error || metaQuery.error;
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -175,7 +180,9 @@ export default function WeekPlannerPage() {
                           <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                             {meal === "almoco" ? "Almoço" : "Jantar"}
                           </p>
-                          {recipe ? (
+                          {isLoading && recipeId ? (
+                            <div className="mt-2 h-4 w-28 animate-pulse rounded bg-[var(--surface-subtle)]" />
+                          ) : recipe ? (
                             <Link
                               href={`/receitas/${recipe.id}`}
                               className="mt-1 block font-display text-sm font-bold text-[var(--ink)] transition hover:text-[var(--accent-text)]"
@@ -184,7 +191,9 @@ export default function WeekPlannerPage() {
                             </Link>
                           ) : (
                             <p className="mt-1 text-xs text-[var(--muted)]">
-                              Espaço livre
+                              {loadError && recipeId
+                                ? "Receita indisponível"
+                                : "Espaço livre"}
                             </p>
                           )}
                         </div>
@@ -213,10 +222,21 @@ export default function WeekPlannerPage() {
             </div>
           </div>
 
-          {shoppingList.length === 0 ? (
+          {loadError ? (
+            <div
+              role="alert"
+              className="flex min-h-40 items-center justify-center rounded-2xl border border-red-200 bg-red-50 px-4 text-center"
+            >
+              <p className="text-sm text-red-700">
+                Não foi possível montar a lista de exemplo.
+              </p>
+            </div>
+          ) : isLoading || shoppingList.length === 0 ? (
             <div className="flex min-h-40 items-center justify-center rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--background)]/60 px-4 text-center">
               <p className="text-sm text-[var(--muted)]">
-                Carregando itens do cardápio de exemplo...
+                {isLoading
+                  ? "Carregando itens do cardápio de exemplo..."
+                  : "Nenhum item para listar neste exemplo."}
               </p>
             </div>
           ) : (

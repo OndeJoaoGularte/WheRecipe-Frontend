@@ -23,6 +23,7 @@ import { useIngredients } from "@/hooks/useIngredients";
 import { usePantry } from "@/hooks/usePantry";
 import { useRecipe } from "@/hooks/useRecipes";
 import { formatMinutes, formatServings } from "@/lib/format";
+import { MATCH_IGNORES_QUANTITY_NOTE } from "@/lib/match-copy";
 import { getIngredientNameMap } from "@/services/ingredients";
 import type { PantryItem, PantryUpdate } from "@/types/pantry";
 import type { Ingredient } from "@/types/recipe";
@@ -32,7 +33,10 @@ type RecipeDetailPageProps = {
 };
 
 type IngredientPantryMatch =
-  | { inPantry: true; pantryItem: PantryItem; viaName: string | null }
+  | {
+      inPantry: true;
+      labels: string[];
+    }
   | { inPantry: false };
 
 function resolveIngredientPantryMatch(
@@ -43,16 +47,20 @@ function resolveIngredientPantryMatch(
 ): IngredientPantryMatch {
   const exact = pantryById.get(ingredientRef);
   if (exact) {
-    return { inPantry: true, pantryItem: exact, viaName: null };
+    return {
+      inPantry: true,
+      labels: [`Na despensa (${exact.quantity})`],
+    };
   }
 
   const familyMatches = pantryByFamily.get(ingredientRef);
   if (familyMatches && familyMatches.length > 0) {
-    const first = familyMatches[0];
     return {
       inPantry: true,
-      pantryItem: first,
-      viaName: ingredientNames.get(first.ingredientId) ?? first.ingredientId,
+      labels: familyMatches.map((item) => {
+        const name = ingredientNames.get(item.ingredientId) ?? item.ingredientId;
+        return `via ${name} (${item.quantity})`;
+      }),
     };
   }
 
@@ -328,14 +336,21 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
           </div>
 
           {/* Pantry coverage summary pill/card */}
-          {!pantry.isLoading && (
+          {pantry.error ? (
+            <div
+              role="alert"
+              className="shrink-0 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 lg:w-80"
+            >
+              Não foi possível carregar a despensa. O status dos ingredientes
+              fica indisponível até a conexão voltar.
+            </div>
+          ) : null}
+          {!pantry.error && !pantry.isLoading ? (
             <div
               className={`shrink-0 rounded-2xl border p-4 lg:w-80 ${
                 isCompleteInPantry
                   ? "border-[var(--success-border)] bg-[var(--success-soft)]"
-                  : matchedRequiredCount > 0
-                    ? "border-[var(--line)] bg-[var(--background)]"
-                    : "border-[var(--line)] bg-[var(--background)]"
+                  : "border-[var(--line)] bg-[var(--background)]"
               }`}
             >
               <div className="flex items-start gap-3">
@@ -364,35 +379,38 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
                     }`}
                   >
                     {isCompleteInPantry
-                      ? "Tudo pronto na sua despensa!"
+                      ? "Todos os ingredientes essenciais estão na despensa"
                       : matchedRequiredCount > 0
                         ? `Você tem ${matchedRequiredCount} de ${requiredRows.length} itens (${coveragePercent}%)`
                         : "Nenhum item na sua despensa"}
                   </p>
                   {isCompleteInPantry ? (
                     <p className="mt-0.5 text-xs text-[var(--success)]/90">
-                      Todos os ingredientes essenciais estão disponíveis.
+                      {MATCH_IGNORES_QUANTITY_NOTE}
                     </p>
-                  ) : missingRequiredRows.length > 0 &&
-                    matchedRequiredCount > 0 ? (
+                  ) : null}
+                  {!isCompleteInPantry &&
+                  missingRequiredRows.length > 0 &&
+                  matchedRequiredCount > 0 ? (
                     <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
                       <span className="font-semibold text-[var(--warn)]">
                         Falta:
                       </span>{" "}
                       {missingRequiredRows.map((row) => row.name).join(", ")}
                     </p>
-                  ) : (
+                  ) : null}
+                  {!isCompleteInPantry && matchedRequiredCount === 0 ? (
                     <Link
                       href="/despensa"
                       className="mt-1 inline-block text-xs font-semibold text-[var(--accent-text)] hover:underline"
                     >
                       Cadastrar itens na despensa →
                     </Link>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* 4 Metric Cards */}
@@ -482,6 +500,12 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
               Toque em cada item conforme separa na bancada.
             </p>
 
+            {ingredientsQuery.error && (
+              <p role="alert" className="mt-3 text-sm text-red-700">
+                Não foi possível carregar os nomes dos ingredientes.
+              </p>
+            )}
+
             <ul className="mt-4 divide-y divide-[var(--line)]">
               {ingredientRows.map(({ key, item, name, match }) => {
                 const isChecked = checkedIngredients.has(key);
@@ -525,15 +549,18 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
                           </span>
                         </span>
 
-                        {!pantry.isLoading && (
+                        {!pantry.isLoading && !pantry.error && (
                           <span className="mt-1 flex flex-wrap items-center gap-1.5">
                             {match.inPantry ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--success)]">
-                                <Check className="h-3 w-3" aria-hidden />
-                                {match.viaName
-                                  ? `via ${match.viaName} (${match.pantryItem.quantity})`
-                                  : `Na despensa (${match.pantryItem.quantity})`}
-                              </span>
+                              match.labels.map((label) => (
+                                <span
+                                  key={label}
+                                  className="inline-flex items-center gap-1 rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--success)]"
+                                >
+                                  <Check className="h-3 w-3" aria-hidden />
+                                  {label}
+                                </span>
+                              ))
                             ) : !item.optional ? (
                               <span className="inline-flex items-center rounded-full bg-[var(--warn-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--warn)]">
                                 Falta na despensa
@@ -691,8 +718,12 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
                 type="button"
                 onClick={() => {
                   setFeedback(null);
-                  setSaveError(null);
-                  setDialogOpen(true);
+                  setSaveError(
+                    ingredientsQuery.data && !pantry.error
+                      ? null
+                      : "Não foi possível carregar a despensa para atualizar os itens.",
+                  );
+                  setDialogOpen(Boolean(ingredientsQuery.data && !pantry.error));
                 }}
                 className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-6 py-3 font-display text-sm font-bold text-[var(--ink)] shadow-sm transition hover:bg-[var(--highlight)]"
               >
@@ -704,6 +735,11 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
               <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-1.5 text-sm font-medium text-[var(--highlight)]">
                 <CheckCircle2 className="h-4 w-4" aria-hidden />
                 {feedback}
+              </p>
+            )}
+            {saveError && !dialogOpen && (
+              <p role="alert" className="mt-4 text-sm text-[var(--highlight)]">
+                {saveError}
               </p>
             )}
           </section>

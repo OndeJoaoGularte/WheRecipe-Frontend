@@ -40,6 +40,7 @@ export function buildConsumptionDraft(
         currentQuantity: match.quantity,
         include: !isAmbiguousFamily,
         remainingQuantity: "",
+        removeFromPantry: false,
       });
     }
   }

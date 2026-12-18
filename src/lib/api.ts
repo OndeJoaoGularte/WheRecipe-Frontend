@@ -1,6 +1,26 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "https://wherecipe-backend.onrender.com/api/v1";
+const PRODUCTION_API_URL = "https://wherecipe-backend.onrender.com/api/v1";
+const DEVELOPMENT_API_URL = "http://localhost:3333/api/v1";
+
+function resolveApiBaseUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (fromEnv) return fromEnv;
+
+  // `next dev` — never point a local UI at the production API.
+  if (process.env.NODE_ENV === "development") {
+    return DEVELOPMENT_API_URL;
+  }
+
+  // Production builds keep the documented Render default when the env is unset.
+  if (process.env.NODE_ENV === "production") {
+    return PRODUCTION_API_URL;
+  }
+
+  throw new Error(
+    "NEXT_PUBLIC_API_URL não está definido. Copie .env.example e defina a URL da API.",
+  );
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const TOKEN_KEY = "wherecipe.token";
 
@@ -90,10 +110,21 @@ export async function apiFetch<T>(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token && !path.startsWith("/auth/")) {
+      setAccessToken(null);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("wherecipe:unauthorized"));
+      }
+    }
+
     throw new ApiError(
       extractMessage(body, "Não foi possível concluir a requisição."),
       response.status,
     );
+  }
+
+  if (body === null) {
+    throw new ApiError("Resposta inválida do servidor.", response.status);
   }
 
   return body as T;

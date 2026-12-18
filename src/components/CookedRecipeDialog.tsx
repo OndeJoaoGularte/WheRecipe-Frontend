@@ -19,6 +19,14 @@ type CookedRecipeDialogProps = {
   onConfirm: (updates: PantryUpdate[]) => void;
 };
 
+function itemHasDecision(item: ConsumptionDraftItem) {
+  const remaining = item.remainingQuantity.trim();
+  return (
+    item.removeFromPantry ||
+    (remaining.length > 0 && remaining.toLowerCase() !== "a gosto")
+  );
+}
+
 export default function CookedRecipeDialog(props: CookedRecipeDialogProps) {
   if (!props.open) return null;
   return <CookedRecipeDialogContent key={props.recipe.id} {...props} />;
@@ -44,6 +52,7 @@ function CookedRecipeDialogContent({
   const [overrides, setOverrides] = useState<
     Record<string, Partial<ConsumptionDraftItem>>
   >({});
+  const [confirmError, setConfirmError] = useState<string | null>(null);
   const dialogPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -75,8 +84,13 @@ function CookedRecipeDialogContent({
     [suggested, overrides],
   );
 
+  const includedDrafts = drafts.filter((item) => item.include);
+  const canConfirm =
+    includedDrafts.length === 0 || includedDrafts.every(itemHasDecision);
+
   function resetAndClose() {
     setOverrides({});
+    setConfirmError(null);
     onClose();
   }
 
@@ -84,6 +98,7 @@ function CookedRecipeDialogContent({
     ingredientId: string,
     patch: Partial<ConsumptionDraftItem>,
   ) {
+    setConfirmError(null);
     setOverrides((current) => ({
       ...current,
       [ingredientId]: { ...current[ingredientId], ...patch },
@@ -91,17 +106,22 @@ function CookedRecipeDialogContent({
   }
 
   function handleConfirm() {
-    const updates: PantryUpdate[] = drafts
-      .filter((item) => item.include)
-      .map((item) => ({
-        ingredientId: item.ingredientId,
-        quantity: item.remainingQuantity.trim()
-          ? item.remainingQuantity.trim()
-          : null,
-      }));
+    if (!canConfirm) {
+      setConfirmError(
+        "Informe quanto ainda resta de cada item marcado, com uma quantidade concreta, ou use Remover.",
+      );
+      return;
+    }
+
+    const updates: PantryUpdate[] = includedDrafts.map((item) => ({
+      ingredientId: item.ingredientId,
+      quantity: item.removeFromPantry ? null : item.remainingQuantity.trim(),
+    }));
 
     onConfirm(updates);
   }
+
+  const bannerError = confirmError ?? error;
 
   return (
     <div
@@ -129,8 +149,9 @@ function CookedRecipeDialogContent({
               Atualizar despensa
             </h2>
             <p className="text-sm text-[var(--muted)]">
-              Você decide o que baixar. Deixe em branco para remover ou informe
-              quanto ainda resta.
+              Você decide o que baixar. Informe quanto ainda resta, ou use
+              Remover para tirar o item. Confirmar com o campo vazio não apaga
+              nada.
             </p>
           </div>
           <button
@@ -158,6 +179,7 @@ function CookedRecipeDialogContent({
           {drafts.map((item) => {
             const name =
               ingredientNames.get(item.ingredientId) ?? item.ingredientId;
+            const missingDecision = item.include && !itemHasDecision(item);
 
             return (
               <div
@@ -187,30 +209,61 @@ function CookedRecipeDialogContent({
                 </label>
 
                 {item.include && (
-                  <label className="mt-3 block space-y-1.5 pl-7">
-                    <span className="text-xs font-medium text-[var(--muted)]">
-                      Quanto ainda resta? (vazio = remover)
-                    </span>
-                    <input
-                      value={item.remainingQuantity}
-                      onChange={(event) =>
+                  <div className="mt-3 space-y-2 pl-7">
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-medium text-[var(--muted)]">
+                        Quanto ainda resta?
+                      </span>
+                      <input
+                        value={item.remainingQuantity}
+                        disabled={item.removeFromPantry}
+                        onChange={(event) =>
+                          updateDraft(item.ingredientId, {
+                            remainingQuantity: event.target.value,
+                            removeFromPantry: false,
+                          })
+                        }
+                        placeholder="Ex.: 1/2 pacote"
+                        aria-invalid={missingDecision}
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3 py-2 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] disabled:opacity-60 sm:text-sm"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
                         updateDraft(item.ingredientId, {
-                          remainingQuantity: event.target.value,
+                          removeFromPantry: !item.removeFromPantry,
+                          remainingQuantity: item.removeFromPantry
+                            ? item.remainingQuantity
+                            : "",
                         })
                       }
-                      placeholder="Ex.: 1/2 pacote"
-                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3 py-2 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] sm:text-sm"
-                    />
-                  </label>
+                      aria-pressed={item.removeFromPantry}
+                      className={
+                        item.removeFromPantry
+                          ? "inline-flex min-h-9 items-center rounded-full bg-red-50 px-3 py-1.5 font-display text-xs font-bold text-red-700"
+                          : "inline-flex min-h-9 items-center rounded-full border border-[var(--line)] px-3 py-1.5 font-display text-xs font-semibold text-[var(--muted)] transition hover:border-red-200 hover:text-red-700"
+                      }
+                    >
+                      {item.removeFromPantry
+                        ? "Será removido — desfazer"
+                        : "Remover da despensa"}
+                    </button>
+                    {item.removeFromPantry && (
+                      <p className="text-xs text-red-700">
+                        Este item sai da despensa depois de confirmar.
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
             );
           })}
         </div>
 
-        {error && (
+        {bannerError && (
           <div className="border-t border-red-200 bg-red-50 px-5 py-2.5 text-sm text-red-700">
-            {error}
+            {bannerError}
           </div>
         )}
 
@@ -226,7 +279,7 @@ function CookedRecipeDialogContent({
           <button
             type="button"
             onClick={handleConfirm}
-            disabled={isSaving || isLoadingPantry}
+            disabled={isSaving || isLoadingPantry || !canConfirm}
             className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)] disabled:opacity-60"
           >
             {isSaving ? "Salvando..." : "Confirmar baixa"}

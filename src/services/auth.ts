@@ -42,8 +42,9 @@ export async function getCurrentUser(): Promise<User | null> {
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       setAccessToken(null);
+      return null;
     }
-    return null;
+    throw error;
   }
 }
 

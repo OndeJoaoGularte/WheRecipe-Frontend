@@ -16,6 +16,8 @@ export type ConsumptionDraftItem = {
   currentQuantity: string;
   /** Se false, o item não entra na baixa */
   include: boolean;
-  /** Vazio = remover da despensa; preenchido = nova quantidade restante */
+  /** Quantidade restante informada pelo usuário. Vazio sozinho não remove o item. */
   remainingQuantity: string;
+  /** Ação explícita para tirar o item da despensa. */
+  removeFromPantry: boolean;
 };

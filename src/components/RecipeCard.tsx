@@ -50,7 +50,7 @@ export default function RecipeCard({
               {match.isComplete ? (
                 <>
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                  Completa
+                  Presentes
                 </>
               ) : (
                 `${percent}%`
@@ -68,7 +68,7 @@ export default function RecipeCard({
               </span>
               {match.isComplete ? (
                 <span className="font-semibold text-[var(--success)]">
-                  Pronta para fazer
+                  Ingredientes presentes
                 </span>
               ) : (
                 <span className="font-semibold text-[var(--warn)]">

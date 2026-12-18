@@ -22,7 +22,7 @@ export function useRecipeMatches(ingredientIds: string[]) {
     queryFn: () => getRecipesByIngredients(sortedIds),
     enabled: sortedIds.length > 0,
     placeholderData: keepPreviousData,
-    staleTime: Infinity,
+    staleTime: 30_000,
   });
 
   return {
@@ -30,8 +30,7 @@ export function useRecipeMatches(ingredientIds: string[]) {
     error: matchesQuery.error,
     isLoading:
       sortedIds.length > 0 &&
-      matchesQuery.isPending &&
-      matchesQuery.data === undefined,
+      (matchesQuery.isPending || matchesQuery.isPlaceholderData),
   };
 }
 

@@ -50,7 +50,7 @@ const features = [
 ];
 
 export default function LandingPage() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, sessionError, retrySession, logout } = useAuth();
   const router = useRouter();
   const isLoggedIn = Boolean(user);
 
@@ -65,6 +65,14 @@ export default function LandingPage() {
         <div className="flex items-center gap-2 sm:gap-3">
           {isLoading ? (
             <div className="h-9 w-28 animate-pulse rounded-full bg-[var(--surface-subtle)] sm:w-36" />
+          ) : sessionError ? (
+            <button
+              type="button"
+              onClick={() => void retrySession()}
+              className="rounded-full bg-[var(--accent)] px-4 py-2 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)]"
+            >
+              Tentar novamente
+            </button>
           ) : isLoggedIn ? (
             <>
               <Link
@@ -133,6 +141,17 @@ export default function LandingPage() {
         <div className="mt-8 flex w-full max-w-sm flex-col items-stretch gap-3 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
           {isLoading ? (
             <div className="mx-auto h-12 w-full max-w-xs animate-pulse rounded-full bg-[var(--surface-subtle)]" />
+          ) : sessionError ? (
+            <div className="w-full space-y-3 text-center">
+              <p className="text-sm text-red-700">{sessionError}</p>
+              <button
+                type="button"
+                onClick={() => void retrySession()}
+                className="inline-flex items-center justify-center rounded-full bg-[var(--accent)] px-7 py-3.5 font-display text-base font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)]"
+              >
+                Tentar novamente
+              </button>
+            </div>
           ) : isLoggedIn ? (
             <>
               <Link
@@ -248,7 +267,11 @@ export default function LandingPage() {
               return (
                 <Link
                   key={feature.href}
-                  href={isLoggedIn ? feature.href : "/entrar"}
+                  href={
+                    isLoggedIn || sessionError
+                      ? feature.href
+                      : `/entrar?next=${encodeURIComponent(feature.href)}`
+                  }
                   className="group rounded-2xl border border-white/15 bg-white/8 p-5 transition hover:border-[var(--highlight)]/60 hover:bg-white/14"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--ink)]">

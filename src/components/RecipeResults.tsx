@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Sparkles } from "lucide-react";
 import RecipeCard from "@/components/RecipeCard";
+import { MATCH_IGNORES_QUANTITY_NOTE } from "@/lib/match-copy";
 import type { RecipeMatch } from "@/types/recipe";
 
 type RecipeResultsProps = {
@@ -73,12 +74,16 @@ export default function RecipeResults({
               <CheckCircle2 className="h-4 w-4" aria-hidden />
             </span>
             <h3 className="font-display text-lg font-bold text-[var(--ink)]">
-              Prontas para fazer agora
+              Todos os ingredientes presentes
             </h3>
             <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-0.5 font-display text-xs font-bold text-[var(--success)]">
               {completeMatches.length}
             </span>
           </div>
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
+            {MATCH_IGNORES_QUANTITY_NOTE} Confira as quantidades na despensa
+            antes de cozinhar.
+          </p>
 
           <div className="grid gap-4 md:grid-cols-2">
             {completeMatches.map((match) => (

@@ -47,6 +47,7 @@ export default function PantryPanel({
   ]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingQuantity, setEditingQuantity] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("add");
 
   const byId = useMemo(
@@ -87,18 +88,22 @@ export default function PantryPanel({
   function startEdit(item: PantryItem) {
     setEditingId(item.ingredientId);
     setEditingQuantity(item.quantity);
+    setEditError(null);
   }
 
   function saveEdit() {
     if (!editingId) return;
     const quantity = editingQuantity.trim();
-    if (!quantity) {
-      onRemove(editingId);
-    } else {
-      onUpsert({ ingredientId: editingId, quantity });
+    if (!quantity || quantity.toLowerCase() === "a gosto") {
+      setEditError(
+        "Informe uma quantidade concreta. Para tirar o item, use Remover.",
+      );
+      return;
     }
+    onUpsert({ ingredientId: editingId, quantity });
     setEditingId(null);
     setEditingQuantity("");
+    setEditError(null);
   }
 
   return (
@@ -335,12 +340,20 @@ export default function PantryPanel({
                             }
                             onKeyDown={(event) => {
                               if (event.key === "Enter") saveEdit();
-                              if (event.key === "Escape") setEditingId(null);
+                              if (event.key === "Escape") {
+                                setEditingId(null);
+                                setEditError(null);
+                              }
                             }}
                             placeholder="Ex.: 1/2 pacote"
                             autoFocus
                             className="w-full rounded-xl border border-[var(--secondary)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)] outline-none sm:text-sm"
                           />
+                          {editError && (
+                            <p role="alert" className="text-xs text-red-700">
+                              {editError}
+                            </p>
+                          )}
                           <div className="flex gap-2">
                             <button
                               type="button"
@@ -353,7 +366,10 @@ export default function PantryPanel({
                             </button>
                             <button
                               type="button"
-                              onClick={() => setEditingId(null)}
+                              onClick={() => {
+                                setEditingId(null);
+                                setEditError(null);
+                              }}
                               className="min-h-9 rounded-full px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--muted)] hover:bg-[var(--surface)]"
                             >
                               Cancelar

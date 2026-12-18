@@ -46,3 +46,5 @@ Oferecer uma experiência simples e prática para cadastrar a despensa, descobri
 * **Data fetching com hooks:** Hooks (`usePantry`, `useRecipes`, `useIngredients`) sobre React Query para o domínio da cozinha.
 * **UX orientada a decisão:** Cards de match com percentual de cobertura e indicação do que falta para completar a receita.
 * **Componentização:** Páginas e painéis reutilizáveis (despensa, catálogo, resultados de match, diálogo pós-receita).
+
+O contexto de TCC, regras de produto e roadmap das fases está em [`docs/contexto-projeto.md`](docs/contexto-projeto.md).

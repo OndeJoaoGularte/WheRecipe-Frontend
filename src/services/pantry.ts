@@ -8,11 +8,18 @@ export async function getPantry(): Promise<PantryItem[]> {
   return response.data;
 }
 
+function assertConcreteQuantity(quantity: string) {
+  if (!quantity) {
+    throw new Error("Informe uma quantidade concreta, como 1 unidade ou 200 g.");
+  }
+  if (quantity.toLowerCase() === "a gosto") {
+    throw new Error("Informe uma quantidade concreta, como 1 unidade ou 200 g.");
+  }
+}
+
 export async function upsertPantryItem(item: PantryItem): Promise<PantryItem[]> {
   const quantity = item.quantity.trim();
-  if (!quantity) {
-    return removePantryItem(item.ingredientId);
-  }
+  assertConcreteQuantity(quantity);
 
   const response = await apiFetch<PantryResponse>("/pantry/items", {
     method: "PUT",
@@ -37,6 +44,11 @@ export async function removePantryItem(
 export async function applyPantryUpdates(
   updates: PantryUpdate[],
 ): Promise<PantryItem[]> {
+  for (const update of updates) {
+    if (update.quantity === null) continue;
+    assertConcreteQuantity(update.quantity.trim());
+  }
+
   const response = await apiFetch<PantryResponse>("/pantry/apply", {
     method: "POST",
     body: JSON.stringify({ updates }),

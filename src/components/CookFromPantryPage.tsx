@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import RecipeResults from "@/components/RecipeResults";
+import { MATCH_IGNORES_QUANTITY_NOTE } from "@/lib/match-copy";
 import { useIngredientMeta } from "@/hooks/useIngredientMeta";
 import { useIngredients } from "@/hooks/useIngredients";
 import { usePantry } from "@/hooks/usePantry";
@@ -85,7 +86,7 @@ export default function CookFromPantryPage() {
           </h1>
           <p className="max-w-xl text-sm text-[var(--muted)] sm:text-base">
             O que dá para preparar hoje usando o que já está salvo na sua
-            despensa.
+            despensa. {MATCH_IGNORES_QUANTITY_NOTE}
           </p>
         </div>
 
@@ -103,7 +104,14 @@ export default function CookFromPantryPage() {
         </Link>
       </header>
 
-      {!hasItems && !pantry.isLoading ? (
+      {pantry.error ? (
+        <div
+          role="alert"
+          className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-5 text-sm text-red-700"
+        >
+          Não foi possível carregar a despensa. Tente novamente.
+        </div>
+      ) : !hasItems && !pantry.isLoading ? (
         <div className="mt-6 flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-14 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--secondary-soft)] text-[var(--secondary)]">
             <Refrigerator className="h-6 w-6" aria-hidden />
@@ -159,7 +167,7 @@ export default function CookFromPantryPage() {
                   }
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                  Só completas ({completeCount})
+                  Só com todos os itens ({completeCount})
                 </button>
 
                 <button
@@ -223,7 +231,7 @@ export default function CookFromPantryPage() {
             ingredientNames={ingredientNames}
             isLoading={matchesQuery.isLoading || pantry.isLoading}
             hasSelection={hasItems}
-            error={matchesQuery.error}
+            error={matchesQuery.error instanceof Error ? matchesQuery.error : null}
           />
         </div>
       )}

@@ -30,7 +30,9 @@ export default function PantryPage() {
           </p>
         </div>
 
-        {hasItems ? (
+        {isLoading ? (
+          <div className="h-11 w-40 animate-pulse rounded-full bg-[var(--surface-subtle)]" />
+        ) : hasItems ? (
           <Link
             href="/cozinhar"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] shadow-[0_6px_18px_rgba(249,115,22,0.22)] transition hover:bg-[var(--highlight)]"
@@ -53,7 +55,10 @@ export default function PantryPage() {
       )}
 
       {(ingredientsQuery.error || metaQuery.error || pantry.error) && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-5 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 px-5 py-5 text-sm text-red-700"
+        >
           Não foi possível carregar a despensa.
         </div>
       )}

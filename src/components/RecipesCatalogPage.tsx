@@ -8,6 +8,7 @@ import { useIngredients } from "@/hooks/useIngredients";
 import { usePantry } from "@/hooks/usePantry";
 import { useRecipeCatalog } from "@/hooks/useRecipes";
 import { normalizeSearchText, selectionCoversRequirement } from "@/lib/ingredients";
+import { MATCH_IGNORES_QUANTITY_NOTE } from "@/lib/match-copy";
 import { getIngredientNameMap } from "@/services/ingredients";
 import type { Recipe, RecipeMatch } from "@/types/recipe";
 
@@ -99,7 +100,7 @@ export default function RecipesCatalogPage() {
         </h1>
         <p className="text-sm text-[var(--muted)] sm:text-base">
           Explore todo o acervo por nome ou categoria. Se você já salvou itens
-          na despensa, mostramos o que combina.
+          na despensa, mostramos o que combina. {MATCH_IGNORES_QUANTITY_NOTE}
         </p>
       </header>
 
@@ -171,8 +172,21 @@ export default function RecipesCatalogPage() {
       )}
 
       {recipesQuery.error && (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700"
+        >
           Não foi possível carregar as receitas.
+        </div>
+      )}
+
+      {(pantry.error || ingredientsQuery.error) && (
+        <div
+          role="alert"
+          className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700"
+        >
+          Não foi possível cruzar o catálogo com a sua despensa. As receitas
+          continuam disponíveis.
         </div>
       )}
 
