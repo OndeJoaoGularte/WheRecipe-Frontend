@@ -69,6 +69,8 @@ function resolveIngredientPantryMatch(
 
 type WakeLockSentinelLike = {
   release: () => Promise<void>;
+  addEventListener?: (type: "release", listener: () => void) => void;
+  removeEventListener?: (type: "release", listener: () => void) => void;
 };
 
 export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
@@ -88,41 +90,99 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
     () => new Set(),
   );
   const [keepAwake, setKeepAwake] = useState(false);
+  const [wakeLockNote, setWakeLockNote] = useState<string | null>(null);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
 
+  function handleToggleKeepAwake() {
+    if (keepAwake) {
+      setKeepAwake(false);
+      setWakeLockNote(null);
+      return;
+    }
+
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+    };
+    if (!nav.wakeLock) {
+      setWakeLockNote("Seu navegador não suporta manter a tela acesa.");
+      return;
+    }
+
+    setWakeLockNote(null);
+    setKeepAwake(true);
+  }
+
   useEffect(() => {
+    if (!keepAwake) {
+      const current = wakeLockRef.current;
+      wakeLockRef.current = null;
+      current?.release().catch(() => {});
+      return;
+    }
+
     let cancelled = false;
+    let requesting = false;
+    let activeSentinel: WakeLockSentinelLike | null = null;
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
+    };
 
-    async function syncWakeLock() {
-      const nav = navigator as Navigator & {
-        wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> };
-      };
-
-      if (!keepAwake) {
-        await wakeLockRef.current?.release().catch(() => {});
+    const handleRelease = () => {
+      if (wakeLockRef.current === activeSentinel) {
         wakeLockRef.current = null;
+      }
+      if (activeSentinel) {
+        activeSentinel = null;
+      }
+      if (!cancelled && document.visibilityState === "visible") {
+        void requestWakeLock();
+      }
+    };
+
+    async function requestWakeLock() {
+      if (!nav.wakeLock || cancelled || requesting || wakeLockRef.current) {
         return;
       }
+      if (document.visibilityState !== "visible") return;
 
-      if (!nav.wakeLock) return;
+      requesting = true;
       try {
         const sentinel = await nav.wakeLock.request("screen");
         if (cancelled) {
           await sentinel.release().catch(() => {});
-        } else {
-          wakeLockRef.current = sentinel;
+          return;
         }
+        activeSentinel?.removeEventListener?.("release", handleRelease);
+        activeSentinel = sentinel;
+        wakeLockRef.current = sentinel;
+        sentinel.addEventListener?.("release", handleRelease);
+        setWakeLockNote(null);
       } catch {
-        if (!cancelled) setKeepAwake(false);
+        if (!cancelled && document.visibilityState === "visible") {
+          setKeepAwake(false);
+          setWakeLockNote("Não foi possível manter a tela acesa agora.");
+        }
+      } finally {
+        requesting = false;
       }
     }
 
-    syncWakeLock();
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible" && !wakeLockRef.current) {
+        void requestWakeLock();
+      }
+    }
+
+    void requestWakeLock();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       cancelled = true;
-      wakeLockRef.current?.release().catch(() => {});
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      activeSentinel?.removeEventListener?.("release", handleRelease);
+      const current = activeSentinel ?? wakeLockRef.current;
       wakeLockRef.current = null;
+      current?.release().catch(() => {});
     };
   }, [keepAwake]);
 
@@ -597,7 +657,7 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setKeepAwake((current) => !current)}
+                  onClick={handleToggleKeepAwake}
                   aria-pressed={keepAwake}
                   title="Mantém a tela ligada enquanto você cozinha"
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-display text-xs font-bold transition ${
@@ -611,6 +671,15 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
                 </button>
               </div>
             </div>
+
+            {wakeLockNote && (
+              <p
+                role="status"
+                className="mt-2 text-xs text-[var(--muted)]"
+              >
+                {wakeLockNote}
+              </p>
+            )}
 
             {/* Progress bar */}
             <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--background)]">

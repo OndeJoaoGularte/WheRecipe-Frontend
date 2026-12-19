@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -52,11 +53,18 @@ const features = [
 export default function LandingPage() {
   const { user, isLoading, sessionError, retrySession, logout } = useAuth();
   const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const isLoggedIn = Boolean(user);
 
   async function handleLogout() {
-    await logout();
-    router.refresh();
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
   }
 
   return (
@@ -85,7 +93,8 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-2 font-display text-sm font-semibold text-[var(--secondary)] hover:bg-[var(--secondary-soft)]"
+                disabled={isLoggingOut}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-2 font-display text-sm font-semibold text-[var(--secondary)] hover:bg-[var(--secondary-soft)] disabled:opacity-50"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
                 Sair

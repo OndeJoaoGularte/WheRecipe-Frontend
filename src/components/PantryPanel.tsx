@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { groupIngredientsByCategory } from "@/lib/ingredients";
+import { isConcretePantryQuantity } from "@/lib/pantry";
 import type { Ingredient, IngredientCategory } from "@/types/recipe";
 import type { PantryItem } from "@/types/pantry";
 
@@ -42,6 +43,7 @@ export default function PantryPanel({
 }: PantryPanelProps) {
   const [search, setSearch] = useState("");
   const [draftQuantity, setDraftQuantity] = useState("1 unidade");
+  const [draftError, setDraftError] = useState<string | null>(null);
   const [openCategoryIds, setOpenCategoryIds] = useState<string[]>([
     categories[0]?.id ?? "",
   ]);
@@ -82,6 +84,13 @@ export default function PantryPanel({
 
   function quickAdd(ingredientId: string) {
     const quantity = draftQuantity.trim() || "1 unidade";
+    if (!isConcretePantryQuantity(quantity)) {
+      setDraftError(
+        "Informe uma quantidade concreta, como 1 unidade ou 200 g.",
+      );
+      return;
+    }
+    setDraftError(null);
     onUpsert({ ingredientId, quantity });
   }
 
@@ -94,7 +103,7 @@ export default function PantryPanel({
   function saveEdit() {
     if (!editingId) return;
     const quantity = editingQuantity.trim();
-    if (!quantity || quantity.toLowerCase() === "a gosto") {
+    if (!isConcretePantryQuantity(quantity)) {
       setEditError(
         "Informe uma quantidade concreta. Para tirar o item, use Remover.",
       );
@@ -190,10 +199,23 @@ export default function PantryPanel({
                 </span>
                 <input
                   value={draftQuantity}
-                  onChange={(event) => setDraftQuantity(event.target.value)}
+                  onChange={(event) => {
+                    setDraftQuantity(event.target.value);
+                    setDraftError(null);
+                  }}
                   placeholder="Ex.: 1 pacote, 1/2 xícara, 2 unidades"
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3.5 py-2 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] sm:text-sm"
+                  aria-invalid={Boolean(draftError)}
+                  className={`w-full rounded-xl border bg-[var(--background)] px-3.5 py-2 text-base text-[var(--ink)] outline-none transition focus:bg-[var(--surface)] sm:text-sm ${
+                    draftError
+                      ? "border-red-400 focus:border-red-500"
+                      : "border-[var(--line)] focus:border-[var(--secondary)]"
+                  }`}
                 />
+                {draftError && (
+                  <p role="alert" className="text-xs text-red-700">
+                    {draftError}
+                  </p>
+                )}
               </label>
 
               <div className="flex flex-wrap gap-1.5">
@@ -203,7 +225,10 @@ export default function PantryPanel({
                     <button
                       key={preset}
                       type="button"
-                      onClick={() => setDraftQuantity(preset)}
+                      onClick={() => {
+                        setDraftQuantity(preset);
+                        setDraftError(null);
+                      }}
                       className={
                         isActive
                           ? "rounded-full bg-[var(--highlight)] px-2.5 py-1 font-display text-xs font-bold text-[var(--ink)] transition"
@@ -398,8 +423,9 @@ export default function PantryPanel({
                             <button
                               type="button"
                               onClick={() => onRemove(item.ingredientId)}
+                              disabled={isSaving}
                               aria-label={`Remover ${name}`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-red-50 hover:text-red-600"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden />
                             </button>

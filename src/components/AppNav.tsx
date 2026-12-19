@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, ChefHat, LogOut, Refrigerator } from "lucide-react";
 import SiteHeaderBar from "@/components/SiteHeaderBar";
@@ -28,10 +29,17 @@ export default function AppNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function handleLogout() {
-    await logout();
-    router.replace("/entrar");
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      router.replace("/entrar");
+    } finally {
+      setIsLoggingOut(false);
+    }
   }
 
   return (
@@ -78,8 +86,9 @@ export default function AppNav() {
               <button
                 type="button"
                 onClick={handleLogout}
+                disabled={isLoggingOut}
                 title="Sair"
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 font-display text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--secondary-soft)] hover:text-[var(--secondary)]"
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 font-display text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--secondary-soft)] hover:text-[var(--secondary)] disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden />
                 Sair
@@ -94,7 +103,8 @@ export default function AppNav() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-2 font-display text-sm font-semibold text-[var(--secondary)] transition hover:bg-[var(--secondary-soft)]"
+              disabled={isLoggingOut}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-2 font-display text-sm font-semibold text-[var(--secondary)] transition hover:bg-[var(--secondary-soft)] disabled:opacity-50"
             >
               <LogOut className="h-4 w-4" aria-hidden />
               Sair

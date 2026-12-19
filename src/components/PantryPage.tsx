@@ -6,6 +6,7 @@ import PantryPanel from "@/components/PantryPanel";
 import { useIngredientMeta } from "@/hooks/useIngredientMeta";
 import { useIngredients } from "@/hooks/useIngredients";
 import { usePantry } from "@/hooks/usePantry";
+import type { PantryItem } from "@/types/pantry";
 
 export default function PantryPage() {
   const ingredientsQuery = useIngredients();
@@ -16,6 +17,16 @@ export default function PantryPage() {
   const hasItems = pantry.items.length > 0;
   const isLoading =
     ingredientsQuery.isLoading || metaQuery.isLoading || pantry.isLoading;
+
+  function handleUpsert(item: PantryItem) {
+    pantry.remove.reset();
+    pantry.upsert.mutate(item);
+  }
+
+  function handleRemove(ingredientId: string) {
+    pantry.upsert.reset();
+    pantry.remove.mutate(ingredientId);
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
@@ -83,8 +94,8 @@ export default function PantryPage() {
             categories={metaQuery.data.categories}
             items={pantry.items}
             isSaving={isSaving}
-            onUpsert={(item) => pantry.upsert.mutate(item)}
-            onRemove={(ingredientId) => pantry.remove.mutate(ingredientId)}
+            onUpsert={handleUpsert}
+            onRemove={handleRemove}
           />
         )}
     </div>

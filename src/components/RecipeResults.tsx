@@ -29,15 +29,7 @@ export default function RecipeResults({
         Sugestões de receitas
       </h2>
 
-      {!hasSelection && (
-        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-10 text-center">
-          <p className="text-sm text-[var(--muted)]">
-            Cadastre pelo menos um item na despensa para ver sugestões.
-          </p>
-        </div>
-      )}
-
-      {hasSelection && isLoading && (
+      {isLoading && (
         <div
           className="grid gap-4 md:grid-cols-2"
           aria-busy="true"
@@ -52,7 +44,15 @@ export default function RecipeResults({
         </div>
       )}
 
-      {hasSelection && error && (
+      {!isLoading && !hasSelection && (
+        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-6 py-10 text-center">
+          <p className="text-sm text-[var(--muted)]">
+            Cadastre pelo menos um item na despensa para ver sugestões.
+          </p>
+        </div>
+      )}
+
+      {!isLoading && hasSelection && error && (
         <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-sm text-red-700">
           Não foi possível carregar as receitas. Tente novamente.
         </div>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { buildConsumptionDraft } from "@/lib/consumption";
+import { isConcretePantryQuantity } from "@/lib/pantry";
 import type { Ingredient, Recipe } from "@/types/recipe";
 import type { ConsumptionDraftItem, PantryItem, PantryUpdate } from "@/types/pantry";
 
@@ -20,10 +21,8 @@ type CookedRecipeDialogProps = {
 };
 
 function itemHasDecision(item: ConsumptionDraftItem) {
-  const remaining = item.remainingQuantity.trim();
   return (
-    item.removeFromPantry ||
-    (remaining.length > 0 && remaining.toLowerCase() !== "a gosto")
+    item.removeFromPantry || isConcretePantryQuantity(item.remainingQuantity)
   );
 }
 
@@ -180,6 +179,7 @@ function CookedRecipeDialogContent({
             const name =
               ingredientNames.get(item.ingredientId) ?? item.ingredientId;
             const missingDecision = item.include && !itemHasDecision(item);
+            const showFieldError = Boolean(confirmError) && missingDecision;
 
             return (
               <div
@@ -224,9 +224,19 @@ function CookedRecipeDialogContent({
                           })
                         }
                         placeholder="Ex.: 1/2 pacote"
-                        aria-invalid={missingDecision}
-                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--background)] px-3 py-2 text-base text-[var(--ink)] outline-none transition focus:border-[var(--secondary)] focus:bg-[var(--surface)] disabled:opacity-60 sm:text-sm"
+                        aria-invalid={showFieldError}
+                        className={`w-full rounded-xl border bg-[var(--background)] px-3 py-2 text-base text-[var(--ink)] outline-none transition focus:bg-[var(--surface)] disabled:opacity-60 sm:text-sm ${
+                          showFieldError
+                            ? "border-red-400 focus:border-red-500"
+                            : "border-[var(--line)] focus:border-[var(--secondary)]"
+                        }`}
                       />
+                      {showFieldError && (
+                        <span className="block text-xs text-red-700">
+                          Informe uma quantidade concreta ou clique em Remover da
+                          despensa.
+                        </span>
+                      )}
                     </label>
                     <button
                       type="button"
@@ -262,7 +272,10 @@ function CookedRecipeDialogContent({
         </div>
 
         {bannerError && (
-          <div className="border-t border-red-200 bg-red-50 px-5 py-2.5 text-sm text-red-700">
+          <div
+            role="alert"
+            className="border-t border-red-200 bg-red-50 px-5 py-2.5 text-sm text-red-700"
+          >
             {bannerError}
           </div>
         )}
@@ -279,7 +292,7 @@ function CookedRecipeDialogContent({
           <button
             type="button"
             onClick={handleConfirm}
-            disabled={isSaving || isLoadingPantry || !canConfirm}
+            disabled={isSaving || isLoadingPantry}
             className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2.5 font-display text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--highlight)] disabled:opacity-60"
           >
             {isSaving ? "Salvando..." : "Confirmar baixa"}

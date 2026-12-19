@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api";
+import { isConcretePantryQuantity } from "@/lib/pantry";
 import type { PantryItem, PantryUpdate } from "@/types/pantry";
 
 type PantryResponse = { data: PantryItem[] };
@@ -9,10 +10,7 @@ export async function getPantry(): Promise<PantryItem[]> {
 }
 
 function assertConcreteQuantity(quantity: string) {
-  if (!quantity) {
-    throw new Error("Informe uma quantidade concreta, como 1 unidade ou 200 g.");
-  }
-  if (quantity.toLowerCase() === "a gosto") {
+  if (!isConcretePantryQuantity(quantity)) {
     throw new Error("Informe uma quantidade concreta, como 1 unidade ou 200 g.");
   }
 }

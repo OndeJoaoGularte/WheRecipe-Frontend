@@ -83,7 +83,13 @@ export async function loginUser(credentials: AuthCredentials): Promise<User> {
 
 export async function logoutUser(): Promise<void> {
   try {
-    await apiFetch<{ message: string }>("/account/logout", { method: "POST" });
+    if (getAccessToken()) {
+      await apiFetch<{ message: string }>("/account/logout", {
+        method: "POST",
+      });
+    }
+  } catch {
+    // Best-effort remote revocation; local session must always be cleared.
   } finally {
     setAccessToken(null);
   }
